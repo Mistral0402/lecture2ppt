@@ -8,7 +8,8 @@
 
   <p>
     <a href="https://mistral0402.github.io/lecture2ppt/"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E7%BD%91%E9%A1%B5%E7%89%88-%E4%B8%80%E9%94%AE%E6%89%93%E5%BC%80-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="一键打开在线网页版" /></a>
-    <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E6%9E%81%E9%80%9F%E8%B7%B3%E5%B8%A7%E6%8F%92%E4%BB%B6-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="下载极速跳帧插件" /></a>
+    <a href="https://raw.githubusercontent.com/Mistral0402/lecture2ppt/main/userscript/lecture2ppt.user.js"><img src="https://img.shields.io/badge/%E6%B2%B9%E7%8C%B4%E8%84%9A%E6%9C%AC-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-f59e0b?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="油猴一键安装" /></a>
+    <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E6%89%A9%E5%B1%95%E5%8C%85-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="下载扩展包" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge" alt="MIT License" /></a>
   </p>
 
@@ -19,13 +20,14 @@
 
 ---
 
-## 极速提取方案（最高 100×–300× 倍速，1 小时课程几十秒扫完）
+## 极速提取方案（支持油猴一键安装 / 书签栏免安装 / 百倍速跳帧）
 
-| 提取方式 | 适用平台 | 速度与工作原理 |
-| :--- | :--- | :--- |
-| **⚡ Chrome / Edge 极速跳帧插件** *(需登录/学校内网最快！)* | **学校内网、教务系统、雨课堂、超星、B站、MOOC** | **60×–300× 极速**（1 小时课约 20 秒！）：在已登录课程页内自动执行**粗跳 + 二分精定位**，跨域视频自动切换无跨域截图，扫完自动弹出审核与 PPTX/PDF/讲义导出台。[下载 v1.2.0 插件压缩包 →](https://github.com/Mistral0402/lecture2ppt/releases/latest)（解压后在 `chrome://extensions` 开启开发者模式 → 加载已解压的扩展程序即可） |
-| **📺 在线网页版 — 标签页捕获** | **免装插件，通吃一切需登录网页** | 支持常规 1×–4× 与 **⚡ 16× 极速 180ms 高频采样** + 实时蓝框裁剪幕布 + 同步录音频。[一键打开网页版 →](https://mistral0402.github.io/lecture2ppt/) |
-| **🔗 公开直链 / 📁 本地录播** | 公开 `.mp4`/`.webm` 或本地视频 + `.srt`/`.vtt` | 升级为 **100×–300× 二分跳帧扫描**（纯浏览器零上传），或双击 `start-web.bat` 调用本地 FFmpeg。 |
+| 使用方式 | 安装门槛 | 适用平台 | 速度与核心亮点 |
+| :--- | :--- | :--- | :--- |
+| **🐒 油猴脚本一键安装** *(最省心！)* | **点链接直接装**（需油猴/暴力猴） | 学校内网、教务/学习平台、B站、MOOC | 自动在课程页右下角显示 `⚡ 提取 PPT` 按钮，**60×–300× 极速二分跳帧** + 页内直接审核导出 PPTX/PDF/讲义。[点击一键安装 →](https://raw.githubusercontent.com/Mistral0402/lecture2ppt/main/userscript/lecture2ppt.user.js) |
+| **🔖 一键拖到书签栏** *(彻底免装！)* | **把按钮拖到书签栏**（1 秒搞定） | 绝大多数学校内网与 HTML5 网课页 | 无需安装任何扩展，打开 [在线网页版](https://mistral0402.github.io/lecture2ppt/) 把顶部橙色按钮拖到书签栏即可。 |
+| **🧩 Chrome / Edge 扩展包** | 解压后加载（仅 26 KB） | **严格 CSP 或跨域画布受限的网站** | 遇跨域视频自动切换 `captureVisibleTab` 无跨域截图，100% 稳定。[下载扩展包 →](https://github.com/Mistral0402/lecture2ppt/releases/latest) |
+| **🌐 在线网页版 / 本地 CLI** | **免安装**（或双击 `start-web.bat`） | 标签页捕获（支持 **16× 极速**）、公开直链、本地录播 + 字幕 | 支持教室幕布框选裁剪、可选 DeepSeek/通义千问/Groq/Ollama 整理讲义。[一键打开网页版 →](https://mistral0402.github.io/lecture2ppt/) |
 
 ---
 

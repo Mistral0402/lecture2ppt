@@ -8,7 +8,8 @@
 
   <p>
     <a href="https://mistral0402.github.io/lecture2ppt/"><img src="https://img.shields.io/badge/Web%20Studio-Open%20Online-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Online Web Studio" /></a>
-    <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-Fast%20Jump%20Extension-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download Chrome/Edge Extension" /></a>
+    <a href="https://raw.githubusercontent.com/Mistral0402/lecture2ppt/main/userscript/lecture2ppt.user.js"><img src="https://img.shields.io/badge/Tampermonkey-1--Click%20Install-f59e0b?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="1-Click Tampermonkey Install" /></a>
+    <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-Extension%20ZIP-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download Chrome/Edge Extension" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge" alt="MIT License" /></a>
   </p>
 
@@ -21,11 +22,12 @@
 
 ## Ultra-Fast Extraction Across Every Platform (Up to 100×–300× Speed)
 
-| Input Method | Works On | Speed &amp; How It Works |
-| :--- | :--- | :--- |
-| **⚡ Chrome / Edge Fast-Jump Extension** *(Fastest for logged-in portals!)* | **School intranets, logged-in LMS, MOOCs, Bilibili, Zoom web** | **60×–300× speed** (60-min class in ~20s!): runs inside your logged-in course tab using **coarse-to-fine binary jump** (`video.currentTime`), auto-falls back to tab screenshot for cross-origin CDNs, and opens the built-in PPTX/PDF/Handout studio! [Download v1.2.0 Extension →](https://github.com/Mistral0402/lecture2ppt/releases/latest) |
-| **📺 Online Web Studio — Live Tab Capture** | **Any logged-in site (zero extension install)** | Supports normal 1×–4× and **⚡ 16× Turbo 180ms capture** + live drag-to-crop ROI + tab audio recording. [Open Online →](https://mistral0402.github.io/lecture2ppt/) |
-| **🔗 Direct Video URL / 📁 Local Video** | Public `.mp4`/`.webm` URLs or local files + `.srt`/`.vtt` | **100×–300× coarse-to-fine binary jump** directly in browser (zero upload) or local FFmpeg server (`start-web.bat`). |
+| Input Method | Install Effort | Works On | Speed &amp; Features |
+| :--- | :--- | :--- | :--- |
+| **🐒 Tampermonkey Userscript** *(1-Click Install!)* | **1 click** (with Tampermonkey / Violentmonkey) | School intranets, logged-in LMS, MOOCs, Bilibili | **60×–300× binary jump** directly on any video page with a floating `⚡ 提取 PPT` button + built-in PPTX/PDF/Handout modal. [1-Click Install →](https://raw.githubusercontent.com/Mistral0402/lecture2ppt/main/userscript/lecture2ppt.user.js) |
+| **🔖 Drag-to-Bookmarks Bar** *(Zero Install!)* | **Drag 1 button** to bookmarks bar | Most school portals &amp; HTML5 course pages | Zero extensions needed — open [Web Studio](https://mistral0402.github.io/lecture2ppt/) and drag the orange bookmarklet button to your bookmarks bar. |
+| **🧩 Chrome / Edge Extension** | Unzip &amp; Load Unpacked (~26 KB) | **Strict CSP &amp; cross-origin CDN sites** | Auto-falls back to `captureVisibleTab` when video canvas is cross-origin tainted. [Download ZIP →](https://github.com/Mistral0402/lecture2ppt/releases/latest) |
+| **🌐 Online Web Studio / Local CLI** | **Zero install** (or `start-web.bat`) | Live tab capture (up to **16×**), public URLs, local recordings + `.srt`/`.vtt` | Drag-to-crop ROI, optional AI OCR/Summary (DeepSeek/Qwen/Gemini/Groq/Ollama), PPTX/PDF/HTML/Markdown/ZIP. [Open Online →](https://mistral0402.github.io/lecture2ppt/) |
 
 ---
 
