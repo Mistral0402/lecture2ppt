@@ -1,0 +1,31 @@
+{
+  "name": "lecture2ppt",
+  "version": "1.0.0",
+  "description": "Universal Lecture Video to PPTX / PDF & Structured Teacher Handout Extractor — works for online courses and classroom recordings with zero npm dependencies.",
+  "main": "cli.js",
+  "bin": {
+    "lecture2ppt": "./cli.js"
+  },
+  "scripts": {
+    "web": "node web/server.js --open",
+    "start": "node web/server.js",
+    "test": "node test/e2e.test.mjs"
+  },
+  "keywords": [
+    "lecture",
+    "video-to-ppt",
+    "pptx",
+    "slides",
+    "handout",
+    "notes",
+    "whisper",
+    "ocr",
+    "online-course",
+    "classroom"
+  ],
+  "author": "Mistral0402",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

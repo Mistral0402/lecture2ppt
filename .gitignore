@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.pptx
+*.pdf
+*_output/
+lecture2ppt-work/
+.env
