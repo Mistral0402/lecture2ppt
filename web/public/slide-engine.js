@@ -266,6 +266,122 @@
     return { slides, overallSummary };
   }
 
+  /**
+   * Coarse-to-fine adaptive binary-jump slide extraction for seekable videos (100x-300x speed).
+   * Jumps `coarseStepSec` at a time; when a slide change is detected, binary-searches
+   * the transition interval to land cleanly on the post-transition slide frame.
+   */
+  async function extractSlidesBinaryJump({
+    duration,
+    seekAndCapture,
+    classroomMode = false,
+    threshold = classroomMode ? 0.14 : 0.045,
+    coarseStepSec = 6,
+    mergeAnimations = true,
+    onSlide,
+    onProgress,
+    shouldStop = () => false,
+  }) {
+    const step = Math.max(1.5, Number(coarseStepSec) || 6);
+    const slides = [];
+    let seekCount = 0;
+
+    async function sampleAt(sec) {
+      seekCount++;
+      const clamped = Math.max(0, Math.min(Math.max(0, duration - 0.05), sec));
+      return await seekAndCapture(clamped);
+    }
+
+    const first = await sampleAt(Math.min(0.5, duration * 0.1));
+    if (!first) return { slides, seekCount };
+
+    let lastCommitted = { ...first, startSec: 0, endSec: duration, captureSec: Math.min(0.5, duration * 0.1) };
+    slides.push(lastCommitted);
+    if (onSlide) onSlide(slides.length, false);
+
+    let prevT = lastCommitted.captureSec;
+    let prevCap = first;
+
+    for (let t = prevT + step; t < duration; t += step) {
+      if (shouldStop()) break;
+      const sampleT = Math.min(t, Math.max(0, duration - 0.08));
+      const currCap = await sampleAt(sampleT);
+      if (!currCap) break;
+
+      const diff = frameDiffScore(prevCap.gray, currCap.gray, classroomMode);
+      if (diff >= threshold) {
+        // Binary refine transition inside (prevT, sampleT) in up to 3 steps (~0.8s precision)
+        let lo = prevT;
+        let hi = sampleT;
+        let bestCap = currCap;
+        let bestT = sampleT;
+
+        for (let iter = 0; iter < 3 && (hi - lo) > 1.2; iter++) {
+          if (shouldStop()) break;
+          const mid = (lo + hi) / 2;
+          const midCap = await sampleAt(mid);
+          if (!midCap) break;
+          if (frameDiffScore(prevCap.gray, midCap.gray, classroomMode) >= threshold) {
+            hi = mid;
+            bestCap = midCap;
+            bestT = mid;
+          } else {
+            lo = mid;
+          }
+        }
+
+        // Settle slightly after transition edge so fade animations finish
+        const cleanT = Math.min(sampleT, bestT + (classroomMode ? 0.6 : 0.35));
+        const finalCap = cleanT > bestT + 0.15 ? (await sampleAt(cleanT) || bestCap) : bestCap;
+        const finalDiff = frameDiffScore(lastCommitted.gray, finalCap.gray, classroomMode);
+
+        if (finalDiff >= threshold) {
+          if (mergeAnimations && !classroomMode && isIncrementalBuild(lastCommitted.gray, finalCap.gray)) {
+            lastCommitted.gray = finalCap.gray;
+            lastCommitted.width = finalCap.width;
+            lastCommitted.height = finalCap.height;
+            lastCommitted.pngDataUrl = finalCap.toPngDataUrl ? finalCap.toPngDataUrl() : finalCap.pngDataUrl;
+            lastCommitted.jpgDataUrl = finalCap.toJpgDataUrl ? finalCap.toJpgDataUrl() : finalCap.jpgDataUrl;
+            lastCommitted.captureSec = cleanT;
+            if (onSlide) onSlide(slides.length, true);
+          } else {
+            lastCommitted.endSec = bestT;
+            lastCommitted = {
+              gray: finalCap.gray,
+              width: finalCap.width,
+              height: finalCap.height,
+              pngDataUrl: finalCap.toPngDataUrl ? finalCap.toPngDataUrl() : finalCap.pngDataUrl,
+              jpgDataUrl: finalCap.toJpgDataUrl ? finalCap.toJpgDataUrl() : finalCap.jpgDataUrl,
+              startSec: bestT,
+              endSec: duration,
+              captureSec: cleanT,
+            };
+            slides.push(lastCommitted);
+            if (onSlide) onSlide(slides.length, false);
+          }
+        }
+
+        prevT = sampleT;
+        prevCap = currCap;
+      } else {
+        prevT = sampleT;
+        prevCap = currCap;
+      }
+
+      if (onProgress) {
+        onProgress(Math.min(96, Math.round((sampleT / duration) * 95)), slides.length, seekCount);
+      }
+    }
+
+    // Ensure first slide also has materialized data URLs
+    if (slides[0] && !slides[0].pngDataUrl && slides[0].toPngDataUrl) {
+      slides[0].pngDataUrl = slides[0].toPngDataUrl();
+      slides[0].jpgDataUrl = slides[0].toJpgDataUrl();
+    }
+
+    return { slides, seekCount };
+  }
+
   const api = {
     SAMPLE_W,
     SAMPLE_H,
@@ -273,6 +389,7 @@
     frameDiffScore,
     isIncrementalBuild,
     captureVideoRegion,
+    extractSlidesBinaryJump,
     transcribeAudioBlob,
     enrichSlidesInBrowser,
   };

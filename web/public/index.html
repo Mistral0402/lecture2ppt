@@ -195,10 +195,18 @@
         </div>
         <div class="input-row">
           <button id="startCaptureBtn" class="btn btn-green" type="button" style="padding:12px 22px;">📺 选择课程标签页开始捕获</button>
+          <select id="liveSpeedSelect" style="font-size:13px;">
+            <option value="normal" selected>常规捕获（适合 1×–4× 播放）</option>
+            <option value="turbo16">⚡ 极速高频捕获（200ms 采样，适合 8×–16× 播放）</option>
+          </select>
           <label style="font-size:13px; color:#cbd5e1; display:inline-flex; align-items:center; gap:6px;">
-            <input id="captureAudioChk" type="checkbox" checked /> 同时捕获标签页音频（便于停止后转写老师讲义）
+            <input id="captureAudioChk" type="checkbox" checked /> 同时捕获标签页音频
           </label>
         </div>
+        <p style="margin:8px 0 0; font-size:12px; color:#7dd3fc;">
+          💡 想在学校内网/需登录网课页面里直接 <strong>32×–200× 极速跳帧（1小时课30秒扫完）</strong>？下载安装项目自带的
+          <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;">Chrome / Edge 极速伴侣插件</a>！
+        </p>
 
         <div id="liveControls" class="live-controls">
           <span class="rec-dot"></span>
@@ -261,6 +269,15 @@
             <option value="default" selected>自动推荐（按课程模式优化）</option>
             <option value="high">高灵敏（保留细微板书/公式变化）</option>
             <option value="low">低灵敏（更严格去重，少抓误页）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>提取速度（直链 / 本地视频）</label>
+          <select id="jumpSpeedSelect">
+            <option value="fast6" selected>⚡ 极速二分跳帧（约 100×–300× · 6秒粗跳）</option>
+            <option value="ultra12">🚀 超速粗跳（约 200×–500× · 12秒粗跳）</option>
+            <option value="fine3">🎯 精细跳帧（约 50×–100× · 3秒粗跳）</option>
+            <option value="seq1">逐秒扫描（1秒/帧）</option>
           </select>
         </div>
         <div class="field">
@@ -747,10 +764,12 @@
           // Stop handler if user clicks Chrome's native "Stop sharing" button
           captureStream.getVideoTracks()[0].onended = () => stopLiveCapture();
 
-          // Poll captured video every 700ms for stable slide transitions
+          // Poll captured video (normal 700ms vs 16x turbo 180ms)
           const classroomMode = mode === 'classroom';
-          const stableLimit = classroomMode ? 0.045 : 0.015;
-          const neededStable = classroomMode ? 2 : 1;
+          const isTurbo16 = document.getElementById('liveSpeedSelect').value === 'turbo16';
+          const pollMs = isTurbo16 ? 180 : 700;
+          const stableLimit = classroomMode ? 0.045 : (isTurbo16 ? 0.03 : 0.015);
+          const neededStable = isTurbo16 ? 1 : (classroomMode ? 2 : 1);
 
           captureTimer = setInterval(() => {
             if (capturePaused || !captureStream || captureVideo.readyState < 2) return;
@@ -772,8 +791,8 @@
               }
               lastGray = cap.gray;
             }
-            liveStats.textContent = `实时监测中 (${Exporters.formatTimestamp(elapsedSec)}) · 已捕获 ${slides.length} 页 PPT`;
-          }, 700);
+            liveStats.textContent = `${isTurbo16 ? '⚡ 16×极速监测中' : '实时监测中'} (${Exporters.formatTimestamp(elapsedSec)}) · 已捕获 ${slides.length} 页 PPT`;
+          }, pollMs);
         } catch (err) {
           if (err && err.name !== 'NotAllowedError') {
             setStatus(`无法启动捕获：${err.message}`, 0, true);
@@ -879,57 +898,104 @@
 
         const duration = sourceVideo.duration;
         const classroomMode = mode === 'classroom';
-        const sampleFps = duration > 1800 ? 0.4 : duration > 600 ? 0.6 : 1.0;
-        const totalSteps = Math.max(2, Math.floor(duration * sampleFps));
-        const stableLimit = classroomMode ? 0.045 : 0.015;
-        const minStable = classroomMode ? 2 : 1;
+        const speedOpt = document.getElementById('jumpSpeedSelect').value;
+        const mergeAnim = document.getElementById('mergeAnimSelect').value === 'true';
+        const threshold = getThreshold();
+        const t0 = performance.now();
 
-        let prevGray = null;
-        let runStable = 0;
-
-        setStatus(`正在分析视频（共约 ${totalSteps} 个采样点）...`, 5);
-        for (let i = 0; i < totalSteps; i++) {
-          const t = Math.min(duration - 0.05, (i + 0.5) / sampleFps);
-          sourceVideo.currentTime = Math.max(0, t);
+        const seekAndCapture = async (sec) => {
+          sourceVideo.currentTime = Math.max(0, Math.min(duration - 0.02, sec));
           await new Promise((resolve) => {
             sourceVideo.onseeked = () => requestAnimationFrame(resolve);
           });
+          return Engine.captureVideoRegion(sourceVideo, roi, 1920);
+        };
 
-          const cap = Engine.captureVideoRegion(sourceVideo, roi, 1920);
-          if (!prevGray) {
-            prevGray = cap.gray;
-            pushOrMergeSlide(cap, t, true);
-          } else {
-            const motion = Engine.frameDiffScore(prevGray, cap.gray, classroomMode);
-            if (motion <= stableLimit) {
-              runStable++;
-              if (runStable === minStable) pushOrMergeSlide(cap, t, false);
-            } else {
-              runStable = 0;
-            }
-            prevGray = cap.gray;
-          }
+        if (speedOpt !== 'seq1') {
+          const stepMap = { ultra12: 12, fast6: 6, fine3: 3 };
+          const coarseStepSec = stepMap[speedOpt] || 6;
+          setStatus(`⚡ 正在执行极速二分跳帧扫描（步长 ${coarseStepSec}s）...`, 5);
 
-          const pct = 5 + Math.round(((i + 1) / totalSteps) * 85);
-          if (i % 3 === 0 || i === totalSteps - 1) {
-            setStatus(`正在提取 PPT (${i + 1}/${totalSteps}) · 已识别 ${slides.length} 页...`, pct);
-          }
-        }
-
-        if (slides.length > 0) {
-          slides[0].startSec = 0;
-          slides[slides.length - 1].endSec = duration;
-          slides.forEach((s) => {
-            s.timeRange = `${Exporters.formatTimestamp(s.startSec)} - ${Exporters.formatTimestamp(s.endSec)}`;
+          const res = await Engine.extractSlidesBinaryJump({
+            duration,
+            seekAndCapture,
+            classroomMode,
+            threshold,
+            coarseStepSec,
+            mergeAnimations: mergeAnim,
+            onProgress: (pct, count, seeks) => {
+              const elapsed = Math.max(0.1, (performance.now() - t0) / 1000);
+              const effSpeed = Math.round(((pct / 100) * duration) / elapsed);
+              setStatus(`⚡ 极速扫描 ${pct}%（等效约 ${effSpeed}× 倍速 · 已定位 ${count} 页 · 跳帧 ${seeks} 次）`, pct);
+            },
           });
+
+          slides = res.slides.map((raw, idx) => {
+            const id = idx + 1;
+            const ts = Exporters.formatTimestamp(raw.captureSec);
+            return {
+              id,
+              fileName: `slide_${String(id).padStart(3, '0')}_${ts.replace(/:/g, '-')}.png`,
+              pngDataUrl: raw.pngDataUrl,
+              jpgDataUrl: raw.jpgDataUrl,
+              width: raw.width,
+              height: raw.height,
+              startSec: raw.startSec,
+              endSec: raw.endSec,
+              timestamp: ts,
+              timeRange: `${Exporters.formatTimestamp(raw.startSec)} - ${Exporters.formatTimestamp(raw.endSec)}`,
+              ocrText: '',
+              transcript: '',
+              aiTitle: '',
+              aiSummary: '',
+              selected: true,
+            };
+          });
+        } else {
+          const totalSteps = Math.max(2, Math.floor(duration));
+          const stableLimit = classroomMode ? 0.045 : 0.015;
+          const minStable = classroomMode ? 2 : 1;
+          let prevGray = null;
+          let runStable = 0;
+
+          setStatus(`正在逐秒扫描视频（共 ${totalSteps} 秒）...`, 5);
+          for (let i = 0; i < totalSteps; i++) {
+            const t = Math.min(duration - 0.05, i + 0.5);
+            const cap = await seekAndCapture(t);
+            if (!prevGray) {
+              prevGray = cap.gray;
+              pushOrMergeSlide(cap, t, true);
+            } else {
+              const motion = Engine.frameDiffScore(prevGray, cap.gray, classroomMode);
+              if (motion <= stableLimit) {
+                runStable++;
+                if (runStable === minStable) pushOrMergeSlide(cap, t, false);
+              } else {
+                runStable = 0;
+              }
+              prevGray = cap.gray;
+            }
+            if (i % 3 === 0 || i === totalSteps - 1) {
+              setStatus(`逐秒扫描 (${i + 1}/${totalSteps}) · 已识别 ${slides.length} 页...`, 5 + Math.round(((i + 1) / totalSteps) * 85));
+            }
+          }
+          if (slides.length > 0) {
+            slides[0].startSec = 0;
+            slides[slides.length - 1].endSec = duration;
+            slides.forEach((s) => {
+              s.timeRange = `${Exporters.formatTimestamp(s.startSec)} - ${Exporters.formatTimestamp(s.endSec)}`;
+            });
+          }
         }
 
         if (subtitleText && slides.length) {
           Exporters.alignTranscriptToSlides(slides, Exporters.parseSubtitles(subtitleText));
         }
 
+        const totalTime = ((performance.now() - t0) / 1000).toFixed(1);
+        const speedX = Math.max(1, Math.round(duration / Math.max(0.1, Number(totalTime))));
         renderSlides();
-        setStatus(`提取完成！共获得 ${slides.length} 页精选 PPT。`, 100);
+        setStatus(`提取完成！耗时 ${totalTime}s（等效 ${speedX}× 倍速），共获得 ${slides.length} 页精选 PPT。`, 100);
       }
 
       document.getElementById('loadUrlBtn').onclick = async () => {
