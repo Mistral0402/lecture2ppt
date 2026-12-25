@@ -150,7 +150,25 @@ try {
   const bZip = BrowserExporters.buildStudyPackZipBytes({ title: 'Browser Pack', slides: bSlides, overallSummary: 'OK' });
   assert.equal(Buffer.from(bZip.subarray(0, 2)).toString('ascii'), 'PK');
   assert.ok(BrowserSlideEngine.frameDiffScore(new Uint8Array(160 * 90).fill(10), new Uint8Array(160 * 90).fill(220), false) > 0.8);
-  console.log(`   Browser PPTX (${bPptx.length}B), PDF (${bPdf.length}B), ZIP (${bZip.length}B) OK`);
+
+  // Test coarse-to-fine binary jump algorithm (simulates a 60s video with 3 slides at 0s, 22s, 45s)
+  const fA = new Uint8Array(160 * 90).fill(20);
+  const fB = new Uint8Array(160 * 90).fill(140);
+  const fC = new Uint8Array(160 * 90).fill(245);
+  const jumpRes = await BrowserSlideEngine.extractSlidesBinaryJump({
+    duration: 60,
+    coarseStepSec: 8,
+    seekAndCapture: async (sec) => ({
+      width: 1280,
+      height: 720,
+      gray: sec < 22 ? fA : (sec < 45 ? fB : fC),
+      pngDataUrl: 'data:image/png;base64,',
+      jpgDataUrl: 'data:image/jpeg;base64,',
+    }),
+  });
+  assert.equal(jumpRes.slides.length, 3, `Binary jump expected 3 slides, got ${jumpRes.slides.length}`);
+  assert.ok(jumpRes.seekCount <= 20, `Binary jump should need <= 20 seeks for 60s video, used ${jumpRes.seekCount}`);
+  console.log(`   Browser PPTX (${bPptx.length}B), PDF (${bPdf.length}B), ZIP (${bZip.length}B), BinaryJump (${jumpRes.seekCount} seeks for 60s) OK`);
 
   console.log('6. Testing Local Web Studio API end-to-end...');
   const PORT = 18787;
