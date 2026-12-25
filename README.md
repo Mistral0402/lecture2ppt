@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://mistral0402.github.io/lecture2ppt/"><img src="https://img.shields.io/badge/Web%20Studio-Open%20Online-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Online Web Studio" /></a>
-    <img src="https://img.shields.io/badge/Dependencies-Zero%20npm-10b981?style=for-the-badge" alt="Zero npm dependencies" />
+    <a href="https://github.com/Mistral0402/lecture2ppt/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-Fast%20Jump%20Extension-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download Chrome/Edge Extension" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge" alt="MIT License" /></a>
   </p>
 
@@ -19,13 +19,13 @@
 
 ---
 
-## 3 Ways to Extract Without Downloading Multi-GB Videos
+## Ultra-Fast Extraction Across Every Platform (Up to 100×–300× Speed)
 
-| Input Method | Works On | How It Works |
+| Input Method | Works On | Speed &amp; How It Works |
 | :--- | :--- | :--- |
-| **📺 Live Course Tab Capture** *(Recommended)* | **School intranets, logged-in portals, MOOCs, live Zoom/Teams** | Play the lecture in your browser tab (even at 2× speed) → click **Select Course Tab** → auto-captures deduplicated slides, supports drag-to-crop ROI &amp; optional tab audio recording! Everything stays 100% in your browser. |
-| **🔗 Direct Video URL** | Public `.mp4` / `.webm` lecture URLs | Paste the URL → fast in-browser seek extraction with zero full-file download. |
-| **📁 Local Video + Subtitles** | Downloaded `.mp4` / `.mkv` + `.srt` / `.vtt` | Drop into the Online Web App (100% offline, zero upload) or launch `start-web.bat` for local FFmpeg speed. |
+| **⚡ Chrome / Edge Fast-Jump Extension** *(Fastest for logged-in portals!)* | **School intranets, logged-in LMS, MOOCs, Bilibili, Zoom web** | **60×–300× speed** (60-min class in ~20s!): runs inside your logged-in course tab using **coarse-to-fine binary jump** (`video.currentTime`), auto-falls back to tab screenshot for cross-origin CDNs, and opens the built-in PPTX/PDF/Handout studio! [Download v1.2.0 Extension →](https://github.com/Mistral0402/lecture2ppt/releases/latest) |
+| **📺 Online Web Studio — Live Tab Capture** | **Any logged-in site (zero extension install)** | Supports normal 1×–4× and **⚡ 16× Turbo 180ms capture** + live drag-to-crop ROI + tab audio recording. [Open Online →](https://mistral0402.github.io/lecture2ppt/) |
+| **🔗 Direct Video URL / 📁 Local Video** | Public `.mp4`/`.webm` URLs or local files + `.srt`/`.vtt` | **100×–300× coarse-to-fine binary jump** directly in browser (zero upload) or local FFmpeg server (`start-web.bat`). |
 
 ---
 

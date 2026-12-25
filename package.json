@@ -1,6 +1,6 @@
 {
   "name": "lecture2ppt",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Universal Lecture Video to PPTX / PDF & Structured Teacher Handout Extractor — works for online courses and classroom recordings with zero npm dependencies.",
   "main": "cli.js",
   "bin": {
