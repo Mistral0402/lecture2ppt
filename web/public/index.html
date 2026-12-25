@@ -38,6 +38,20 @@
     .env-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.3); font-size: 12px; color: #7dd3fc; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
 
+    .quick-install {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 18px; border-radius: var(--radius); margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(16,185,129,0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .quick-install-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bookmarklet-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; text-decoration: none;
+      font-size: 13px; font-weight: 700; cursor: grab; border: 1px dashed rgba(255,255,255,0.65);
+    }
+    .bookmarklet-pill:active { cursor: grabbing; }
+
     .card { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
     .card h2 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
 
@@ -166,6 +180,36 @@
       </div>
       <div class="env-badge"><span class="dot"></span><span id="envText">正在检测运行模式...</span></div>
     </header>
+
+    <!-- One-Click Fast Install Bar (Userscript + Draggable Bookmarklet + Extension) -->
+    <section class="quick-install">
+      <div>
+        <strong style="font-size:14px; color:#f8fafc;">⚡ 想要在学校内网 / 网课页一键百倍速提取？任选一种免折腾装法：</strong>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:3px;">油猴用户直接点“一键安装”；不想装任何插件，直接把橙色按钮<strong>拖到浏览器书签栏</strong>即可！</div>
+      </div>
+      <div class="quick-install-btns">
+        <a
+          class="btn btn-green"
+          style="text-decoration:none; font-size:13px; padding:9px 14px;"
+          href="https://raw.githubusercontent.com/Mistral0402/lecture2ppt/main/userscript/lecture2ppt.user.js"
+          target="_blank"
+          rel="noopener"
+        >🐒 油猴一键安装</a>
+        <a
+          id="bookmarkletLink"
+          class="bookmarklet-pill"
+          title="按住鼠标左键拖到浏览器书签栏，看课时点一下书签即可极速提取！"
+          href="javascript:(function(){if(window.Lecture2PptRunner){window.Lecture2PptRunner.runScannerPanel();return;}window.__L2P_BOOKMARKLET_AUTO__=true;var s=document.createElement('script');s.src='https://mistral0402.github.io/lecture2ppt/bookmarklet-runner.js?t='+Date.now();s.onerror=function(){alert('当前网站限制外部脚本，请安装 Lecture2PPT 油猴脚本或 Chrome/Edge 插件！');};document.head.appendChild(s);})();"
+        >🔖 拖我到书签栏：Lecture2PPT</a>
+        <a
+          class="btn btn-secondary"
+          style="text-decoration:none; font-size:13px; padding:9px 14px;"
+          href="https://github.com/Mistral0402/lecture2ppt/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >🧩 Chrome/Edge 扩展包</a>
+      </div>
+    </section>
 
     <section class="card">
       <h2>1. 选择视频来源（无需下载视频即可提取）</h2>
@@ -1191,6 +1235,11 @@
           }
         };
       });
+
+      document.getElementById('bookmarkletLink').onclick = (e) => {
+        e.preventDefault();
+        alert('请按住这个橙色按钮不放，直接【拖动】到浏览器顶部的书签栏即可安装！\n以后打开任意网课视频，点一下书签栏里的「Lecture2PPT」就能极速提取 PPT。');
+      };
 
       detectMode();
     })();
