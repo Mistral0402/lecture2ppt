@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Lecture2PPT — 极速网课提取 PPT 与讲义",
+  "version": "1.2.0",
+  "description": "在任意已登录的网课或学校内网视频页面一键极速跳帧抓取 PPT（最高百倍速），自动去重并导出 PPTX / PDF / 讲义。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Lecture2PPT 极速提取 PPT",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
