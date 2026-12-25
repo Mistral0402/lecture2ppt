@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture2PPT — 极速提取结果审核与导出</title>
+  <style>
+    :root { --bg: #0b1120; --panel: #111827; --panel-2: #1e293b; --border: rgba(148,163,184,0.2); --text: #f8fafc; --muted: #94a3b8; --accent: #0ea5e9; --green: #10b981; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 22px; }
+    .meta { font-size: 13px; color: #7dd3fc; margin-top: 4px; }
+    .bar { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+    .btn { padding: 9px 15px; border: none; border-radius: 9px; font-size: 13px; font-weight: 600; color: #fff; background: var(--accent); cursor: pointer; }
+    .btn-sec { background: var(--panel-2); border: 1px solid var(--border); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .card.excluded { opacity: 0.42; }
+    .card img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #020617; display: block; }
+    .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .ts { font-size: 11px; color: #7dd3fc; background: rgba(14,165,233,0.14); padding: 3px 8px; border-radius: 999px; }
+    .body input, .body textarea { width: 100%; font-size: 12px; }
+    .body textarea { min-height: 58px; resize: vertical; }
+    details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+    details summary { cursor: pointer; font-weight: 600; color: #bae6fd; font-size: 13px; }
+    .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>⚡ Lecture2PPT 极速提取工作台</h1>
+        <div id="metaLine" class="meta">正在加载提取结果...</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn" data-export="pptx">📊 导出 PPTX</button>
+        <button class="btn btn-sec" data-export="pdf">📄 导出 PDF</button>
+        <button class="btn btn-purple" data-export="html">📖 HTML 讲义</button>
+        <button class="btn btn-sec" data-export="md">📝 Markdown</button>
+        <button class="btn btn-green" data-export="zip">📦 全套 ZIP</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <input id="titleInput" type="text" placeholder="课程标题" style="flex:1; min-width:200px;" />
+      <label style="font-size:12px; color:#94a3b8;">导入字幕 (.srt/.vtt): <input id="srtInput" type="file" accept=".srt,.vtt,.txt" /></label>
+      <button id="aiBtn" class="btn btn-purple">✨ AI 整理讲义 / 板书 OCR</button>
+    </div>
+
+    <details>
+      <summary>🤖 可选：AI 讲义整理与板书 OCR 接口配置（支持 DeepSeek / 通义千问 / Gemini / 硅基流动 / 本地 Ollama）</summary>
+      <div class="ai-grid">
+        <input id="llmBaseUrl" type="text" placeholder="Base URL，如 https://api.deepseek.com/v1" />
+        <input id="llmApiKey" type="password" placeholder="API Key (sk-...)" />
+        <input id="llmModel" type="text" placeholder="模型名，如 deepseek-chat / qwen-vl-max" />
+        <label style="font-size:12px; display:flex; align-items:center; gap:6px;"><input id="visionChk" type="checkbox" /> 启用多模态识图 OCR</label>
+      </div>
+    </details>
+
+    <div id="summaryWrap" style="display:none; margin-bottom:16px;">
+      <textarea id="summaryInput" style="width:100%; min-height:100px;" placeholder="AI 生成的课程总览..."></textarea>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script src="lib/browser-exporters.js"></script>
+  <script src="lib/slide-engine.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

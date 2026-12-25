@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lecture2PPT 极速伴侣</title>
+  <style>
+    body {
+      margin: 0; width: 330px; padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0b1120; color: #f8fafc;
+    }
+    h1 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .sub { margin: 0 0 12px; font-size: 12px; color: #94a3b8; }
+    .info-pill {
+      padding: 8px 10px; border-radius: 10px; margin-bottom: 12px;
+      background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.3);
+      font-size: 12px; color: #bae6fd;
+    }
+    .info-pill.warn { background: rgba(239,68,68,0.12); border-color: rgba(248,113,113,0.35); color: #fecaca; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 4px; }
+    select {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      background: #111827; color: #f8fafc; border: 1px solid rgba(148,163,184,0.25); font-size: 13px;
+    }
+    .chk { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 11px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981); color: #fff;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint { margin-top: 10px; font-size: 11px; color: #64748b; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>⚡ Lecture2PPT 极速伴侣</h1>
+  <p class="sub">直接在已登录课程页几十秒扫完 PPT 并导出</p>
+  <div id="videoInfo" class="info-pill">正在检测当前页面的视频...</div>
+
+  <label>跳帧提取速度</label>
+  <select id="stepSelect">
+    <option value="6" selected>⚡ 极速智能二分（6s粗跳 · 约 60×–200×）</option>
+    <option value="12">🚀 超速粗跳（12s粗跳 · 约 120×–300×）</option>
+    <option value="3">🎯 精细跳帧（3s粗跳 · 约 32×–80×）</option>
+  </select>
+
+  <label>课程场景模式</label>
+  <select id="modeSelect">
+    <option value="online" selected>📺 网课录屏（自动合并 PPT 动画渐显）</option>
+    <option value="classroom">🏫 教室实拍录播（抗光线闪烁与遮挡）</option>
+  </select>
+
+  <label class="chk">
+    <input id="mergeAnimChk" type="checkbox" checked /> 合并逐条弹出的 PPT 动画（保留最终完整页）
+  </label>
+
+  <button id="startBtn" class="btn" disabled>🚀 开始极速提取 PPT</button>
+  <div class="hint">扫描时请保持当前课程标签页可见，完成后会自动打开审核与导出页面（支持 PPTX / PDF / 讲义）。</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
