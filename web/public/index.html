@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture2PPT — 上课视频智能提取 PPT 与老师讲义</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --purple: #8b5cf6;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top center, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 72px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand svg { width: 46px; height: 46px; }
+    .brand h1 { margin: 0; font-size: 24px; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .env-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.3); font-size: 12px; color: #7dd3fc; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
+
+    .card { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .mode-btn { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .mode-btn.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.14); }
+    .mode-btn strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .mode-btn span { font-size: 12px; color: var(--muted); }
+
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .text-input, select, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .text-input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .flex1 { flex: 1; min-width: 220px; }
+
+    .dropzone {
+      border: 2px dashed rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 24px;
+      text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 12px;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: rgba(14, 165, 233, 0.1); }
+    .dropzone p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+      color: #fff; background: var(--accent); cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
+
+    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select { width: 100%; }
+
+    .roi-wrap { margin-top: 14px; display: none; }
+    .roi-wrap.show { display: block; }
+    .canvas-box { position: relative; display: inline-block; max-width: 100%; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #020617; }
+    #roiCanvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+
+    details { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 14px; background: rgba(15, 23, 42, 0.55); }
+    details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: #bae6fd; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .preset-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 12px; cursor: pointer; }
+    .preset-chip:hover { border-color: var(--accent); }
+
+    .progress-box { display: none; margin-top: 14px; }
+    .progress-box.show { display: block; }
+    .bar-bg { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s; }
+    .status-msg { margin-top: 8px; font-size: 13px; color: #bae6fd; }
+    .status-msg.err { color: #fecaca; }
+
+    .export-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .export-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .slides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .slide-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: opacity 0.2s; }
+    .slide-card.excluded { opacity: 0.45; }
+    .slide-card img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #020617; display: block; }
+    .slide-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .slide-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .slide-top label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+    .ts-tag { font-size: 11px; color: #7dd3fc; background: rgba(14,165,233,0.14); padding: 3px 8px; border-radius: 999px; }
+    .slide-body input, .slide-body textarea { width: 100%; font-size: 12px; padding: 7px 9px; }
+    .slide-body textarea { min-height: 62px; resize: vertical; }
+
+    @media (max-width: 720px) { .mode-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="108" height="108" rx="26" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/>
+          <rect x="24" y="26" width="62" height="44" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="3.5"/>
+          <polygon points="49,39 49,57 65,48" fill="#38BDF8"/>
+          <rect x="46" y="54" width="58" height="48" rx="8" fill="#111827" stroke="#10B981" stroke-width="3.5"/>
+          <rect x="55" y="64" width="24" height="6" rx="3" fill="#10B981"/>
+          <rect x="55" y="75" width="40" height="4.5" rx="2.25" fill="#94A3B8"/>
+          <rect x="55" y="84" width="32" height="4.5" rx="2.25" fill="#94A3B8"/>
+        </svg>
+        <div>
+          <h1>Lecture2PPT Studio</h1>
+          <p>上课录播 &amp; 网课视频 → 自动截取去重合成 PPTX / PDF + 提取对齐老师讲义</p>
+        </div>
+      </div>
+      <div class="env-badge"><span class="dot"></span><span id="envText">正在检测本地引擎...</span></div>
+    </header>
+
+    <!-- Step 1: Video Source & Mode -->
+    <section class="card">
+      <h2>1. 选择课程类型与视频源</h2>
+      <div class="mode-grid">
+        <button id="modeOnline" class="mode-btn active" type="button">
+          <strong>📺 网课 / 屏幕录屏模式</strong>
+          <span>适合 B站、MOOC、腾讯会议、Zoom、OBS 等高清录屏；自动合并 PPT 动画渐显，保留最终完整页。</span>
+        </button>
+        <button id="modeClassroom" class="mode-btn" type="button">
+          <strong>🏫 教室实拍录播模式</strong>
+          <span>适合手机/摄像机实拍黑板与投影幕布；抗光线闪烁、过滤老师走动遮挡，支持框选裁剪幕布区域。</span>
+        </button>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <strong>点击选择或拖入上课视频文件（MP4 / MKV / MOV / WebM）</strong>
+        <p id="uploadLabel">支持大视频流式上传，也支持下方直接填写本机路径（免复制秒读）</p>
+        <input id="videoFileInput" type="file" accept="video/*" style="display:none" />
+      </div>
+
+      <div class="input-row">
+        <input id="videoPathInput" class="text-input flex1" type="text" placeholder="或直接粘贴本机视频路径，例如 D:\Courses\高等数学第3讲.mp4" />
+        <button id="probeBtn" class="btn btn-secondary" type="button">加载预览 / 框选幕布</button>
+      </div>
+
+      <div class="opts-grid">
+        <div class="field">
+          <label>课程标题（导出文件名与讲义标题）</label>
+          <input id="titleInput" class="text-input" type="text" placeholder="自动使用视频文件名" />
+        </div>
+        <div class="field">
+          <label>导入字幕文件（可选，.srt / .vtt 秒对齐老师讲义）</label>
+          <input id="subtitleInput" class="text-input" type="file" accept=".srt,.vtt,.txt" />
+        </div>
+        <div class="field">
+          <label>换页灵敏度</label>
+          <select id="sensitivitySelect">
+            <option value="default" selected>自动推荐（按课程模式优化）</option>
+            <option value="high">高灵敏（保留更多细节变化）</option>
+            <option value="low">低灵敏（更严格去重，少抓误页）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>PPT 动画渐显去重</label>
+          <select id="mergeAnimSelect">
+            <option value="true" selected>合并逐条弹出动画（只留最终完整页）</option>
+            <option value="false">保留每一次画面变化</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Interactive ROI Cropper -->
+      <div id="roiWrap" class="roi-wrap">
+        <div class="input-row" style="justify-content:space-between; margin-bottom:8px;">
+          <span style="font-size:13px; color:#7dd3fc;">📐 在画面上按住鼠标拖动框选 PPT 幕布区域（不框选则使用全画面）</span>
+          <div class="input-row">
+            <input id="previewRange" type="range" min="0" max="100" value="20" style="width:140px;" />
+            <button id="resetRoiBtn" class="btn btn-secondary" type="button" style="padding:6px 12px; font-size:12px;">重置全画面</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="roiCanvas"></canvas>
+        </div>
+        <div id="roiInfo" style="margin-top:6px; font-size:12px; color:var(--muted);">当前区域：全画面（100%）</div>
+      </div>
+
+      <!-- Optional AI / Speech / OCR Settings -->
+      <details>
+        <summary>🤖 可选：AI 语音转写、课件 OCR 与智能讲义整理设置（不填也可 100% 离线截 PPT 与对齐字幕）</summary>
+        <div class="preset-row">
+          <span style="font-size:12px; color:var(--muted); align-self:center;">快捷填入接口模板：</span>
+          <button type="button" class="preset-chip" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="preset-chip" data-preset="qwen">通义千问 Qwen</button>
+          <button type="button" class="preset-chip" data-preset="siliconflow">硅基流动 SiliconFlow</button>
+          <button type="button" class="preset-chip" data-preset="groq">Groq Whisper（免费高速）</button>
+          <button type="button" class="preset-chip" data-preset="gemini">Google Gemini</button>
+          <button type="button" class="preset-chip" data-preset="ollama">本地 Ollama</button>
+        </div>
+        <div class="opts-grid">
+          <div class="field">
+            <label>LLM Base URL（OpenAI 兼容）</label>
+            <input id="llmBaseUrl" class="text-input" type="text" placeholder="https://api.deepseek.com/v1" />
+          </div>
+          <div class="field">
+            <label>LLM API Key</label>
+            <input id="llmApiKey" class="text-input" type="password" placeholder="sk-...（仅本机内存使用）" />
+          </div>
+          <div class="field">
+            <label>LLM 模型名</label>
+            <input id="llmModel" class="text-input" type="text" placeholder="deepseek-chat / qwen-vl-max" />
+          </div>
+          <div class="field">
+            <label>语音转写 API Base URL（留空则复用 LLM 或本机 Whisper）</label>
+            <input id="sttBaseUrl" class="text-input" type="text" placeholder="https://api.groq.com/openai/v1" />
+          </div>
+          <div class="field">
+            <label>语音转写 API Key</label>
+            <input id="sttApiKey" class="text-input" type="password" placeholder="gsk_... / sk-..." />
+          </div>
+          <div class="field">
+            <label>语音模型名</label>
+            <input id="sttModel" class="text-input" type="text" placeholder="whisper-large-v3-turbo / whisper-1" />
+          </div>
+        </div>
+        <div class="input-row" style="margin-top:12px; gap:18px; font-size:13px;">
+          <label><input id="enableStt" type="checkbox" /> 自动提取视频语音转文字（无字幕时）</label>
+          <label><input id="enableVisionOcr" type="checkbox" /> 启用多模态模型识别 PPT 板书文字与公式</label>
+          <label><input id="enableLocalOcr" type="checkbox" /> 启用本机 Tesseract 离线 OCR</label>
+        </div>
+      </details>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="startBtn" class="btn btn-green" type="button" style="padding:12px 26px; font-size:15px;">🚀 开始提取 PPT 与讲义</button>
+      </div>
+
+      <div id="progressBox" class="progress-box">
+        <div class="bar-bg"><div id="barFill" class="bar-fill"></div></div>
+        <div id="statusMsg" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- Step 2: Review Slides & Export -->
+    <section id="resultCard" class="card" style="display:none;">
+      <div class="export-bar">
+        <div>
+          <h2 id="resultHeading" style="margin:0;">2. 审核 PPT 页面并导出</h2>
+          <span style="font-size:12px; color:var(--muted);">可取消勾选不需要的页面，直接修改每页标题与讲义备注，导出时会自动写入 PPT 演讲者备注与讲义文档</span>
+        </div>
+        <div class="export-btns">
+          <button class="btn" type="button" data-export="pptx">📊 导出 PPTX</button>
+          <button class="btn btn-secondary" type="button" data-export="pdf">📄 导出 PDF</button>
+          <button class="btn btn-purple" type="button" data-export="html">📖 导出 HTML 讲义</button>
+          <button class="btn btn-secondary" type="button" data-export="md">📝 Markdown 讲义</button>
+          <button class="btn btn-green" type="button" data-export="zip">📦 全套打包 ZIP</button>
+        </div>
+      </div>
+
+      <div id="summaryWrap" style="display:none; margin-bottom:16px;">
+        <label style="font-size:12px; color:#7dd3fc; display:block; margin-bottom:6px;">课程总览与核心复习总结（可编辑）</label>
+        <textarea id="overallSummaryInput" style="width:100%; min-height:110px;"></textarea>
+      </div>
+
+      <div id="slidesGrid" class="slides-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      let mode = 'online';
+      let uploadId = null;
+      let subtitleText = '';
+      let videoDuration = 0;
+      let roi = null; // { x, y, w, h } normalized [0,1]
+      let previewImg = null;
+      let currentJob = null;
+
+      const envText = document.getElementById('envText');
+      const modeOnline = document.getElementById('modeOnline');
+      const modeClassroom = document.getElementById('modeClassroom');
+      const dropzone = document.getElementById('dropzone');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const uploadLabel = document.getElementById('uploadLabel');
+      const videoPathInput = document.getElementById('videoPathInput');
+      const titleInput = document.getElementById('titleInput');
+      const subtitleInput = document.getElementById('subtitleInput');
+      const probeBtn = document.getElementById('probeBtn');
+      const roiWrap = document.getElementById('roiWrap');
+      const roiCanvas = document.getElementById('roiCanvas');
+      const roiInfo = document.getElementById('roiInfo');
+      const previewRange = document.getElementById('previewRange');
+      const resetRoiBtn = document.getElementById('resetRoiBtn');
+      const startBtn = document.getElementById('startBtn');
+      const progressBox = document.getElementById('progressBox');
+      const barFill = document.getElementById('barFill');
+      const statusMsg = document.getElementById('statusMsg');
+      const resultCard = document.getElementById('resultCard');
+      const resultHeading = document.getElementById('resultHeading');
+      const slidesGrid = document.getElementById('slidesGrid');
+      const summaryWrap = document.getElementById('summaryWrap');
+      const overallSummaryInput = document.getElementById('overallSummaryInput');
+
+      async function checkHealth() {
+        try {
+          const r = await fetch('/api/health');
+          const d = await r.json();
+          const extras = [];
+          if (d.tesseractAvailable) extras.push('Tesseract OCR');
+          if (d.whisperAvailable) extras.push('本机 Whisper');
+          envText.textContent = d.ffmpegAvailable
+            ? `FFmpeg 已就绪${extras.length ? ' · ' + extras.join(' + ') : ' · 离线截 PPT 就绪'}`
+            : '未检测到 FFmpeg（请先安装 FFmpeg）';
+        } catch {
+          envText.textContent = '无法连接本地服务';
+        }
+      }
+
+      modeOnline.onclick = () => {
+        mode = 'online';
+        modeOnline.classList.add('active');
+        modeClassroom.classList.remove('active');
+      };
+      modeClassroom.onclick = () => {
+        mode = 'classroom';
+        modeClassroom.classList.add('active');
+        modeOnline.classList.remove('active');
+      };
+
+      // AI API presets
+      const PRESETS = {
+        deepseek: { llmBaseUrl: 'https://api.deepseek.com/v1', llmModel: 'deepseek-chat' },
+        qwen: { llmBaseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', llmModel: 'qwen-vl-max' },
+        siliconflow: { llmBaseUrl: 'https://api.siliconflow.cn/v1', llmModel: 'Qwen/Qwen2.5-VL-72B-Instruct', sttBaseUrl: 'https://api.siliconflow.cn/v1', sttModel: 'FunAudioLLM/SenseVoiceSmall' },
+        groq: { sttBaseUrl: 'https://api.groq.com/openai/v1', sttModel: 'whisper-large-v3-turbo' },
+        gemini: { llmBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', llmModel: 'gemini-2.5-flash' },
+        ollama: { llmBaseUrl: 'http://127.0.0.1:11434/v1', llmModel: 'qwen2.5:7b' },
+      };
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.onclick = () => {
+          const p = PRESETS[chip.dataset.preset];
+          if (!p) return;
+          if (p.llmBaseUrl) document.getElementById('llmBaseUrl').value = p.llmBaseUrl;
+          if (p.llmModel) document.getElementById('llmModel').value = p.llmModel;
+          if (p.sttBaseUrl) document.getElementById('sttBaseUrl').value = p.sttBaseUrl;
+          if (p.sttModel) document.getElementById('sttModel').value = p.sttModel;
+        };
+      });
+
+      async function uploadFile(file) {
+        uploadLabel.textContent = `正在上传 ${file.name} (${(file.size / 1048576).toFixed(1)} MB)...`;
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'x-file-name': encodeURIComponent(file.name) },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '上传失败');
+        uploadId = data.uploadId;
+        videoPathInput.value = '';
+        uploadLabel.textContent = `已加载：${file.name}（${data.info.width}×${data.info.height}，时长 ${Math.round(data.info.duration)} 秒）`;
+        if (!titleInput.value) titleInput.value = file.name.replace(/\.[^.]+$/, '');
+        await loadPreview();
+      }
+
+      dropzone.onclick = () => videoFileInput.click();
+      videoFileInput.onchange = () => {
+        if (videoFileInput.files[0]) uploadFile(videoFileInput.files[0]).catch((e) => alert(e.message));
+      };
+      dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('dragover'); };
+      dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+      dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]).catch((err) => alert(err.message));
+      };
+
+      subtitleInput.onchange = async () => {
+        const f = subtitleInput.files[0];
+        subtitleText = f ? await f.text() : '';
+      };
+
+      // Interactive ROI canvas drawing
+      function drawRoiCanvas() {
+        if (!previewImg) return;
+        const ctx = roiCanvas.getContext('2d');
+        ctx.clearRect(0, 0, roiCanvas.width, roiCanvas.height);
+        ctx.drawImage(previewImg, 0, 0, roiCanvas.width, roiCanvas.height);
+        if (roi) {
+          const rx = roi.x * roiCanvas.width;
+          const ry = roi.y * roiCanvas.height;
+          const rw = roi.w * roiCanvas.width;
+          const rh = roi.h * roiCanvas.height;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.fillRect(0, 0, roiCanvas.width, roiCanvas.height);
+          ctx.drawImage(previewImg, rx, ry, rw, rh, rx, ry, rw, rh);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(rx, ry, rw, rh);
+          roiInfo.textContent = `已框选区域：起点 (${Math.round(roi.x * 100)}%, ${Math.round(roi.y * 100)}%) · 宽 ${Math.round(roi.w * 100)}% × 高 ${Math.round(roi.h * 100)}%`;
+        } else {
+          roiInfo.textContent = '当前区域：全画面（100%）';
+        }
+      }
+
+      let dragStart = null;
+      function canvasPos(e) {
+        const rect = roiCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+        };
+      }
+      roiCanvas.onmousedown = (e) => { dragStart = canvasPos(e); };
+      roiCanvas.onmousemove = (e) => {
+        if (!dragStart) return;
+        const curr = canvasPos(e);
+        roi = {
+          x: Math.min(dragStart.x, curr.x),
+          y: Math.min(dragStart.y, curr.y),
+          w: Math.max(0.05, Math.abs(curr.x - dragStart.x)),
+          h: Math.max(0.05, Math.abs(curr.y - dragStart.y)),
+        };
+        drawRoiCanvas();
+      };
+      window.addEventListener('mouseup', () => { dragStart = null; });
+      resetRoiBtn.onclick = () => { roi = null; drawRoiCanvas(); };
+
+      async function loadPreview(atSec) {
+        const body = { uploadId, videoPath: videoPathInput.value.trim() };
+        if (typeof atSec === 'number') body.atSec = atSec;
+        const res = await fetch('/api/probe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '预览加载失败');
+        videoDuration = data.info.duration || 1;
+        if (!titleInput.value && data.title) titleInput.value = data.title;
+
+        const img = new Image();
+        img.onload = () => {
+          previewImg = img;
+          const maxW = 760;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          roiCanvas.width = Math.round(img.width * scale);
+          roiCanvas.height = Math.round(img.height * scale);
+          roiWrap.classList.add('show');
+          drawRoiCanvas();
+        };
+        img.src = data.previewDataUrl;
+      }
+
+      probeBtn.onclick = () => loadPreview().catch((e) => alert(e.message));
+      previewRange.onchange = () => {
+        if (videoDuration > 0) loadPreview((Number(previewRange.value) / 100) * videoDuration).catch(() => {});
+      };
+
+      function renderSlides(job) {
+        currentJob = job;
+        resultCard.style.display = 'block';
+        resultHeading.textContent = `2. 共提取 ${job.slides.length} 页精选 PPT（可勾选删减与编辑讲义）`;
+
+        if (job.overallSummary) {
+          summaryWrap.style.display = 'block';
+          overallSummaryInput.value = job.overallSummary;
+        } else {
+          summaryWrap.style.display = 'none';
+        }
+
+        slidesGrid.innerHTML = '';
+        job.slides.forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'slide-card' + (s.selected === false ? ' excluded' : '');
+          card.innerHTML = `
+            <img src="${s.imageUrl}" alt="Slide ${s.id}" loading="lazy" />
+            <div class="slide-body">
+              <div class="slide-top">
+                <label><input type="checkbox" class="sel-chk" ${s.selected !== false ? 'checked' : ''} /> 第 ${s.id} 页</label>
+                <span class="ts-tag">${s.timeRange || s.timestamp}</span>
+              </div>
+              <input class="title-inp" type="text" placeholder="本页主题标题（可选）" />
+              <textarea class="summary-inp" placeholder="讲义要点 / 老师口述备注（会同步写入 PPT 演讲者备注与讲义文档）"></textarea>
+            </div>`;
+          const chk = card.querySelector('.sel-chk');
+          const tInp = card.querySelector('.title-inp');
+          const sInp = card.querySelector('.summary-inp');
+
+          tInp.value = s.aiTitle || '';
+          sInp.value = s.aiSummary || s.transcript || s.ocrText || '';
+
+          chk.onchange = () => {
+            s.selected = chk.checked;
+            card.classList.toggle('excluded', !s.selected);
+          };
+          tInp.oninput = () => { s.aiTitle = tInp.value; };
+          sInp.oninput = () => {
+            if (s.aiSummary) s.aiSummary = sInp.value;
+            else s.transcript = sInp.value;
+          };
+
+          slidesGrid.appendChild(card);
+        });
+      }
+
+      startBtn.onclick = async () => {
+        const sens = document.getElementById('sensitivitySelect').value;
+        let threshold;
+        if (sens === 'high') threshold = mode === 'classroom' ? 0.09 : 0.025;
+        if (sens === 'low') threshold = mode === 'classroom' ? 0.22 : 0.085;
+
+        const payload = {
+          uploadId,
+          videoPath: videoPathInput.value.trim(),
+          title: titleInput.value.trim(),
+          mode,
+          roi,
+          threshold,
+          mergeAnimations: document.getElementById('mergeAnimSelect').value === 'true',
+          subtitleText,
+          aiConfig: {
+            llmBaseUrl: document.getElementById('llmBaseUrl').value.trim(),
+            llmApiKey: document.getElementById('llmApiKey').value.trim(),
+            llmModel: document.getElementById('llmModel').value.trim(),
+            sttBaseUrl: document.getElementById('sttBaseUrl').value.trim(),
+            sttApiKey: document.getElementById('sttApiKey').value.trim(),
+            sttModel: document.getElementById('sttModel').value.trim(),
+            enableStt: document.getElementById('enableStt').checked,
+            enableVisionOcr: document.getElementById('enableVisionOcr').checked,
+            enableLocalOcr: document.getElementById('enableLocalOcr').checked,
+          },
+        };
+
+        startBtn.disabled = true;
+        progressBox.classList.add('show');
+        barFill.style.width = '5%';
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = '正在提交分析任务...';
+
+        try {
+          const res = await fetch('/api/jobs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const startData = await res.json();
+          if (!res.ok) throw new Error(startData.error || '启动失败');
+
+          const jobId = startData.jobId;
+          const timer = setInterval(async () => {
+            try {
+              const jr = await fetch(`/api/jobs/${jobId}`);
+              const job = await jr.json();
+              barFill.style.width = `${job.progress || 0}%`;
+              statusMsg.textContent = job.message || '';
+
+              if (job.status === 'completed') {
+                clearInterval(timer);
+                startBtn.disabled = false;
+                if (job.warnings && job.warnings.length) {
+                  statusMsg.textContent += `（提示：${job.warnings.join('；')}）`;
+                }
+                renderSlides(job);
+              } else if (job.status === 'failed') {
+                clearInterval(timer);
+                startBtn.disabled = false;
+                statusMsg.className = 'status-msg err';
+                statusMsg.textContent = `提取失败：${job.error}`;
+              }
+            } catch {}
+          }, 600);
+        } catch (err) {
+          startBtn.disabled = false;
+          statusMsg.className = 'status-msg err';
+          statusMsg.textContent = err.message;
+        }
+      };
+
+      document.querySelectorAll('[data-export]').forEach((btn) => {
+        btn.onclick = async () => {
+          if (!currentJob) return;
+          const fmt = btn.dataset.export;
+          const orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '生成中...';
+          try {
+            const res = await fetch(`/api/jobs/${currentJob.id}/export`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                format: fmt,
+                title: titleInput.value.trim() || currentJob.title,
+                overallSummary: overallSummaryInput.value,
+                slides: currentJob.slides,
+              }),
+            });
+            if (!res.ok) {
+              const j = await res.json().catch(() => ({}));
+              throw new Error(j.error || `HTTP ${res.status}`);
+            }
+            const blob = await res.blob();
+            const extMap = { pptx: '.pptx', pdf: '.pdf', md: '_handout.md', html: '_handout.html', zip: '_study_pack.zip' };
+            const a = document.createElement('a');
+            const u = URL.createObjectURL(blob);
+            a.href = u;
+            a.download = `${currentJob.title || 'lecture'}${extMap[fmt] || ''}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 5000);
+          } catch (err) {
+            alert(`导出失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        };
+      });
+
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>
