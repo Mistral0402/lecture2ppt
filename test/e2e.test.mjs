@@ -12,6 +12,8 @@ const { parseSubtitles, alignTranscriptToSlides } = require('../src/subtitle-par
 const { buildPptxBuffer } = require('../src/pptx-builder');
 const { buildPdfBuffer } = require('../src/pdf-builder');
 const { buildMarkdownHandout, buildHtmlHandout } = require('../src/handout-builder');
+const BrowserExporters = require('../web/public/browser-exporters.js');
+const BrowserSlideEngine = require('../web/public/slide-engine.js');
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lecture2ppt-test-'));
 
@@ -130,6 +132,25 @@ try {
   console.log(`   Classroom detected ${classRes.slides.length} cropped slides (${classRes.slides[0].width}x${classRes.slides[0].height})`);
   assert.equal(classRes.slides.length, 2, `Expected 2 classroom slides, got ${classRes.slides.length}`);
   assert.ok(classRes.slides[0].width < 1000 && classRes.slides[0].height < 600, 'Expected cropped projector dimensions');
+
+  console.log('5b. Testing pure-browser GitHub Pages exporters & slide engine...');
+  const tinyJpg = path.join(tmpRoot, 'slide1.jpg');
+  await runFfmpeg(['-y', '-v', 'error', '-i', onlineRes.slides[0].filePath, '-q:v', '3', tinyJpg]);
+  const bSlides = onlineRes.slides.map((s) => ({
+    ...s,
+    pngBytes: new Uint8Array(fs.readFileSync(s.filePath)),
+    jpgBytes: new Uint8Array(fs.readFileSync(tinyJpg)),
+    pngDataUrl: 'data:image/png;base64,' + fs.readFileSync(s.filePath).toString('base64'),
+  }));
+  const bPptx = BrowserExporters.buildPptxBytes(bSlides, 'Browser Mode Test');
+  assert.equal(Buffer.from(bPptx.subarray(0, 2)).toString('ascii'), 'PK');
+  assert.ok(Buffer.from(bPptx).toString('latin1').includes('ppt/notesSlides/notesSlide2.xml'));
+  const bPdf = BrowserExporters.buildPdfBytes(bSlides);
+  assert.equal(Buffer.from(bPdf.subarray(0, 8)).toString('ascii'), '%PDF-1.4');
+  const bZip = BrowserExporters.buildStudyPackZipBytes({ title: 'Browser Pack', slides: bSlides, overallSummary: 'OK' });
+  assert.equal(Buffer.from(bZip.subarray(0, 2)).toString('ascii'), 'PK');
+  assert.ok(BrowserSlideEngine.frameDiffScore(new Uint8Array(160 * 90).fill(10), new Uint8Array(160 * 90).fill(220), false) > 0.8);
+  console.log(`   Browser PPTX (${bPptx.length}B), PDF (${bPdf.length}B), ZIP (${bZip.length}B) OK`);
 
   console.log('6. Testing Local Web Studio API end-to-end...');
   const PORT = 18787;
