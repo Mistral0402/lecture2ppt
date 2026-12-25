@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lecture2PPT — 上课视频智能提取 PPT 与老师讲义</title>
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <title>Lecture2PPT — 在线课程 / 录播视频智能提取 PPT 与老师讲义</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -26,10 +29,10 @@
       color: var(--text);
       min-height: 100vh;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 72px; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 72px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
     .brand { display: flex; align-items: center; gap: 14px; }
-    .brand svg { width: 46px; height: 46px; }
+    .brand svg { width: 46px; height: 46px; flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 24px; }
     .brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
     .env-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.3); font-size: 12px; color: #7dd3fc; }
@@ -38,10 +41,30 @@
     .card { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
     .card h2 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
 
-    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .mode-btn { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-    .mode-btn.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.14); }
-    .mode-btn strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    /* Source Tabs */
+    .source-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .src-tab {
+      text-align: left; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .src-tab.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.16); }
+    .src-tab strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .src-tab span { font-size: 12px; color: var(--muted); line-height: 1.4; display: block; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .tip-box {
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 14px;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0; font-size: 13px; line-height: 1.55;
+    }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .mode-btn { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .mode-btn.active { border-color: var(--accent-2); background: rgba(16, 185, 129, 0.12); }
+    .mode-btn strong { display: block; font-size: 14px; margin-bottom: 3px; }
     .mode-btn span { font-size: 12px; color: var(--muted); }
 
     .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -53,7 +76,7 @@
     .flex1 { flex: 1; min-width: 220px; }
 
     .dropzone {
-      border: 2px dashed rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 24px;
+      border: 2px dashed rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 22px;
       text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s;
       margin-bottom: 12px;
     }
@@ -70,8 +93,9 @@
     .btn-secondary { background: var(--panel-2); border: 1px solid var(--border); }
     .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
     .btn-purple { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
 
-    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     .field input, .field select { width: 100%; }
 
@@ -79,6 +103,15 @@
     .roi-wrap.show { display: block; }
     .canvas-box { position: relative; display: inline-block; max-width: 100%; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #020617; }
     #roiCanvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+
+    .live-controls {
+      display: none; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .live-controls.show { display: flex; }
+    .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
 
     details { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 14px; background: rgba(15, 23, 42, 0.55); }
     details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: #bae6fd; }
@@ -96,7 +129,7 @@
     .export-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .export-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .slides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .slides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
     .slide-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: opacity 0.2s; }
     .slide-card.excluded { opacity: 0.45; }
     .slide-card img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #020617; display: block; }
@@ -107,7 +140,10 @@
     .slide-body input, .slide-body textarea { width: 100%; font-size: 12px; padding: 7px 9px; }
     .slide-body textarea { min-height: 62px; resize: vertical; }
 
-    @media (max-width: 720px) { .mode-grid { grid-template-columns: 1fr; } }
+    footer { margin-top: 40px; text-align: center; font-size: 12px; color: var(--muted); }
+    footer a { color: #7dd3fc; text-decoration: none; }
+
+    @media (max-width: 780px) { .source-tabs, .mode-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -125,51 +161,105 @@
         </svg>
         <div>
           <h1>Lecture2PPT Studio</h1>
-          <p>上课录播 &amp; 网课视频 → 自动截取去重合成 PPTX / PDF + 提取对齐老师讲义</p>
+          <p>免下载提取网课 &amp; 学校内网课程 PPTX / PDF，并自动整理老师讲义</p>
         </div>
       </div>
-      <div class="env-badge"><span class="dot"></span><span id="envText">正在检测本地引擎...</span></div>
+      <div class="env-badge"><span class="dot"></span><span id="envText">正在检测运行模式...</span></div>
     </header>
 
-    <!-- Step 1: Video Source & Mode -->
     <section class="card">
-      <h2>1. 选择课程类型与视频源</h2>
+      <h2>1. 选择视频来源（无需下载视频即可提取）</h2>
+
+      <div class="source-tabs">
+        <button id="tabBtnCapture" class="src-tab active" type="button" data-tab="capture">
+          <strong>📺 捕获课程标签页（推荐）</strong>
+          <span>通吃学校内网、需登录平台、直播课；浏览器选定播放页，倍速播放自动截 PPT</span>
+        </button>
+        <button id="tabBtnUrl" class="src-tab" type="button" data-tab="url">
+          <strong>🔗 公开视频直链</strong>
+          <span>直接粘贴公开 .mp4 / .webm 课程地址，免下载快速跳帧提取</span>
+        </button>
+        <button id="tabBtnFile" class="src-tab" type="button" data-tab="file">
+          <strong>📁 本地录播视频</strong>
+          <span>拖入本机视频 + 字幕（.srt/.vtt），纯浏览器离线或本地 FFmpeg 提取</span>
+        </button>
+      </div>
+
+      <!-- Pane 1: Live Tab / Screen Capture -->
+      <div id="paneCapture" class="tab-pane active">
+        <div class="tip-box">
+          <strong>使用步骤（免下载 · 支持一切需登录的网课与学校内网）：</strong><br />
+          1. 在另一个标签页正常登录你的学校网站 / 网课平台并打开视频（可开 2 倍速播放）；<br />
+          2. 点击下方 <strong>「选择课程标签页开始捕获」</strong>，在弹窗中选择该课程标签页（如需同时转写老师口述讲义，勾选分享标签页音频）；<br />
+          3. 在下方实时预览画面中<strong>拖动蓝框框选 PPT 区域</strong>（可去掉播放器进度条、弹幕或讲台边缘），播放完毕点 <strong>停止并整理</strong> 即可导出 PPTX / PDF / 讲义！
+        </div>
+        <div class="input-row">
+          <button id="startCaptureBtn" class="btn btn-green" type="button" style="padding:12px 22px;">📺 选择课程标签页开始捕获</button>
+          <label style="font-size:13px; color:#cbd5e1; display:inline-flex; align-items:center; gap:6px;">
+            <input id="captureAudioChk" type="checkbox" checked /> 同时捕获标签页音频（便于停止后转写老师讲义）
+          </label>
+        </div>
+
+        <div id="liveControls" class="live-controls">
+          <span class="rec-dot"></span>
+          <strong id="liveStats" style="font-size:14px;">实时监测中 · 已捕获 0 页 PPT</strong>
+          <div style="flex:1;"></div>
+          <button id="snapNowBtn" class="btn btn-secondary" type="button">📸 手动补截当前页</button>
+          <button id="pauseCaptureBtn" class="btn btn-secondary" type="button">⏸ 暂停监测</button>
+          <button id="stopCaptureBtn" class="btn btn-danger" type="button">⏹ 停止并整理导出</button>
+        </div>
+      </div>
+
+      <!-- Pane 2: Direct Video URL -->
+      <div id="paneUrl" class="tab-pane">
+        <div class="input-row">
+          <input id="directUrlInput" class="text-input flex1" type="url" placeholder="粘贴公开的 .mp4 / .webm 课程直链，例如 https://example.edu/lecture01.mp4" />
+          <button id="loadUrlBtn" class="btn btn-secondary" type="button">加载画面预览</button>
+          <button id="extractUrlBtn" class="btn btn-green" type="button">🚀 开始自动提取</button>
+        </div>
+        <p style="margin:8px 0 0; font-size:12px; color:var(--muted);">提示：若目标站点不允许跨域或需要登录，请切换到第一个标签「📺 捕获课程标签页」，可 100% 绕开跨域限制并免下载提取。</p>
+      </div>
+
+      <!-- Pane 3: Local Video File -->
+      <div id="paneFile" class="tab-pane">
+        <div id="dropzone" class="dropzone">
+          <strong>点击选择或拖入本机上课视频（MP4 / WebM / MOV / MKV）</strong>
+          <p id="uploadLabel">纯网页模式下文件不上传任何服务器，直接在你浏览器本地安全处理</p>
+          <input id="videoFileInput" type="file" accept="video/*" style="display:none" />
+        </div>
+        <div id="localPathRow" class="input-row" style="display:none; margin-bottom:10px;">
+          <input id="videoPathInput" class="text-input flex1" type="text" placeholder="本地服务模式：也可直接粘贴本机视频路径（免复制秒读）" />
+          <button id="probeLocalPathBtn" class="btn btn-secondary" type="button">加载预览</button>
+        </div>
+        <button id="extractFileBtn" class="btn btn-green" type="button">🚀 开始提取本地视频 PPT</button>
+      </div>
+
+      <!-- Shared Scene Mode & Options -->
       <div class="mode-grid">
         <button id="modeOnline" class="mode-btn active" type="button">
-          <strong>📺 网课 / 屏幕录屏模式</strong>
-          <span>适合 B站、MOOC、腾讯会议、Zoom、OBS 等高清录屏；自动合并 PPT 动画渐显，保留最终完整页。</span>
+          <strong>📺 网课录屏模式</strong>
+          <span>自动合并 PPT 动画渐显（逐条弹出合并为最终完整页）</span>
         </button>
         <button id="modeClassroom" class="mode-btn" type="button">
           <strong>🏫 教室实拍录播模式</strong>
-          <span>适合手机/摄像机实拍黑板与投影幕布；抗光线闪烁、过滤老师走动遮挡，支持框选裁剪幕布区域。</span>
+          <span>抗光线闪烁 + 过滤老师走动遮挡，推荐配合下方拖动框选幕布</span>
         </button>
-      </div>
-
-      <div id="dropzone" class="dropzone">
-        <strong>点击选择或拖入上课视频文件（MP4 / MKV / MOV / WebM）</strong>
-        <p id="uploadLabel">支持大视频流式上传，也支持下方直接填写本机路径（免复制秒读）</p>
-        <input id="videoFileInput" type="file" accept="video/*" style="display:none" />
-      </div>
-
-      <div class="input-row">
-        <input id="videoPathInput" class="text-input flex1" type="text" placeholder="或直接粘贴本机视频路径，例如 D:\Courses\高等数学第3讲.mp4" />
-        <button id="probeBtn" class="btn btn-secondary" type="button">加载预览 / 框选幕布</button>
       </div>
 
       <div class="opts-grid">
         <div class="field">
-          <label>课程标题（导出文件名与讲义标题）</label>
-          <input id="titleInput" class="text-input" type="text" placeholder="自动使用视频文件名" />
+          <label>课程标题（用于文件名与讲义封面）</label>
+          <input id="titleInput" class="text-input" type="text" placeholder="例如：高等数学第3讲" />
         </div>
         <div class="field">
-          <label>导入字幕文件（可选，.srt / .vtt 秒对齐老师讲义）</label>
+          <label>导入字幕文件（可选，.srt / .vtt 自动按页对齐讲义）</label>
           <input id="subtitleInput" class="text-input" type="file" accept=".srt,.vtt,.txt" />
         </div>
         <div class="field">
           <label>换页灵敏度</label>
           <select id="sensitivitySelect">
             <option value="default" selected>自动推荐（按课程模式优化）</option>
-            <option value="high">高灵敏（保留更多细节变化）</option>
+            <option value="high">高灵敏（保留细微板书/公式变化）</option>
             <option value="low">低灵敏（更严格去重，少抓误页）</option>
           </select>
         </div>
@@ -182,12 +272,12 @@
         </div>
       </div>
 
-      <!-- Interactive ROI Cropper -->
+      <!-- Interactive ROI Cropper (works on BOTH live captured stream AND preview frames!) -->
       <div id="roiWrap" class="roi-wrap">
         <div class="input-row" style="justify-content:space-between; margin-bottom:8px;">
-          <span style="font-size:13px; color:#7dd3fc;">📐 在画面上按住鼠标拖动框选 PPT 幕布区域（不框选则使用全画面）</span>
+          <span style="font-size:13px; color:#7dd3fc;">📐 在画面上按住鼠标拖动蓝框，可只截取 PPT / 幕布区域（自动裁掉进度条、侧边栏或无关背景）</span>
           <div class="input-row">
-            <input id="previewRange" type="range" min="0" max="100" value="20" style="width:140px;" />
+            <input id="previewRange" type="range" min="0" max="100" value="15" style="width:130px; display:none;" />
             <button id="resetRoiBtn" class="btn btn-secondary" type="button" style="padding:6px 12px; font-size:12px;">重置全画面</button>
           </div>
         </div>
@@ -197,13 +287,13 @@
         <div id="roiInfo" style="margin-top:6px; font-size:12px; color:var(--muted);">当前区域：全画面（100%）</div>
       </div>
 
-      <!-- Optional AI / Speech / OCR Settings -->
+      <!-- Optional AI Handout & Speech Settings -->
       <details>
-        <summary>🤖 可选：AI 语音转写、课件 OCR 与智能讲义整理设置（不填也可 100% 离线截 PPT 与对齐字幕）</summary>
+        <summary>🤖 可选：AI 语音转讲义、PPT 板书 OCR 与考点总结（不填也能 100% 免费离线截 PPT 与导出）</summary>
         <div class="preset-row">
           <span style="font-size:12px; color:var(--muted); align-self:center;">快捷填入接口模板：</span>
           <button type="button" class="preset-chip" data-preset="deepseek">DeepSeek</button>
-          <button type="button" class="preset-chip" data-preset="qwen">通义千问 Qwen</button>
+          <button type="button" class="preset-chip" data-preset="qwen">通义千问 Qwen-VL</button>
           <button type="button" class="preset-chip" data-preset="siliconflow">硅基流动 SiliconFlow</button>
           <button type="button" class="preset-chip" data-preset="groq">Groq Whisper（免费高速）</button>
           <button type="button" class="preset-chip" data-preset="gemini">Google Gemini</button>
@@ -215,15 +305,15 @@
             <input id="llmBaseUrl" class="text-input" type="text" placeholder="https://api.deepseek.com/v1" />
           </div>
           <div class="field">
-            <label>LLM API Key</label>
-            <input id="llmApiKey" class="text-input" type="password" placeholder="sk-...（仅本机内存使用）" />
+            <label>LLM API Key（仅保留在当前浏览器内存）</label>
+            <input id="llmApiKey" class="text-input" type="password" placeholder="sk-..." />
           </div>
           <div class="field">
             <label>LLM 模型名</label>
             <input id="llmModel" class="text-input" type="text" placeholder="deepseek-chat / qwen-vl-max" />
           </div>
           <div class="field">
-            <label>语音转写 API Base URL（留空则复用 LLM 或本机 Whisper）</label>
+            <label>语音转写 API Base URL（可选，如 Groq / SiliconFlow）</label>
             <input id="sttBaseUrl" class="text-input" type="text" placeholder="https://api.groq.com/openai/v1" />
           </div>
           <div class="field">
@@ -236,15 +326,10 @@
           </div>
         </div>
         <div class="input-row" style="margin-top:12px; gap:18px; font-size:13px;">
-          <label><input id="enableStt" type="checkbox" /> 自动提取视频语音转文字（无字幕时）</label>
-          <label><input id="enableVisionOcr" type="checkbox" /> 启用多模态模型识别 PPT 板书文字与公式</label>
-          <label><input id="enableLocalOcr" type="checkbox" /> 启用本机 Tesseract 离线 OCR</label>
+          <label><input id="enableStt" type="checkbox" /> 自动将捕获音频转写为逐页老师讲解</label>
+          <label><input id="enableVisionOcr" type="checkbox" /> 启用多模态模型提取每页 PPT 文字与公式</label>
         </div>
       </details>
-
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button id="startBtn" class="btn btn-green" type="button" style="padding:12px 26px; font-size:15px;">🚀 开始提取 PPT 与讲义</button>
-      </div>
 
       <div id="progressBox" class="progress-box">
         <div class="bar-bg"><div id="barFill" class="bar-fill"></div></div>
@@ -252,58 +337,83 @@
       </div>
     </section>
 
-    <!-- Step 2: Review Slides & Export -->
+    <!-- Step 2: Slide Review & Export Workbench -->
     <section id="resultCard" class="card" style="display:none;">
       <div class="export-bar">
         <div>
           <h2 id="resultHeading" style="margin:0;">2. 审核 PPT 页面并导出</h2>
-          <span style="font-size:12px; color:var(--muted);">可取消勾选不需要的页面，直接修改每页标题与讲义备注，导出时会自动写入 PPT 演讲者备注与讲义文档</span>
+          <span style="font-size:12px; color:var(--muted);">可取消勾选废页、直接编辑每页标题与讲义备注（导出 PPTX 时自动写入演讲者备注）</span>
         </div>
         <div class="export-btns">
+          <button id="runAiNowBtn" class="btn btn-purple" type="button">✨ AI 整理讲义 / OCR</button>
           <button class="btn" type="button" data-export="pptx">📊 导出 PPTX</button>
           <button class="btn btn-secondary" type="button" data-export="pdf">📄 导出 PDF</button>
-          <button class="btn btn-purple" type="button" data-export="html">📖 导出 HTML 讲义</button>
-          <button class="btn btn-secondary" type="button" data-export="md">📝 Markdown 讲义</button>
-          <button class="btn btn-green" type="button" data-export="zip">📦 全套打包 ZIP</button>
+          <button class="btn btn-purple" type="button" data-export="html">📖 HTML 讲义</button>
+          <button class="btn btn-secondary" type="button" data-export="md">📝 Markdown</button>
+          <button class="btn btn-green" type="button" data-export="zip">📦 全套 ZIP</button>
         </div>
       </div>
 
       <div id="summaryWrap" style="display:none; margin-bottom:16px;">
-        <label style="font-size:12px; color:#7dd3fc; display:block; margin-bottom:6px;">课程总览与核心复习总结（可编辑）</label>
+        <label style="font-size:12px; color:#7dd3fc; display:block; margin-bottom:6px;">课程总览与重点复习（可编辑）</label>
         <textarea id="overallSummaryInput" style="width:100%; min-height:110px;"></textarea>
       </div>
 
       <div id="slidesGrid" class="slides-grid"></div>
     </section>
+
+    <footer>
+      Open Source under MIT License · Everything runs locally in your browser ·
+      <a href="https://github.com/Mistral0402/lecture2ppt" target="_blank" rel="noopener">GitHub Repository</a>
+    </footer>
   </div>
 
+  <!-- Hidden video elements for browser-side decoding -->
+  <video id="captureVideo" muted playsinline style="display:none"></video>
+  <video id="sourceVideo" muted playsinline crossorigin="anonymous" style="display:none"></video>
+
+  <script src="./browser-exporters.js"></script>
+  <script src="./slide-engine.js"></script>
   <script>
     (function () {
       'use strict';
+
+      const Exporters = window.LectureExporters;
+      const Engine = window.LectureSlideEngine;
+
+      let isLocalServer = false;
+      let activeTab = 'capture';
       let mode = 'online';
-      let uploadId = null;
+      let roi = null; // { x, y, w, h } normalized
       let subtitleText = '';
-      let videoDuration = 0;
-      let roi = null; // { x, y, w, h } normalized [0,1]
-      let previewImg = null;
-      let currentJob = null;
+      let selectedFile = null;
+      let loadedVideoUrl = null;
+      let previewSource = null; // HTMLImageElement or HTMLVideoElement
+      let liveRaf = null;
+
+      // Live capture session state
+      let captureStream = null;
+      let captureTimer = null;
+      let capturePaused = false;
+      let captureStartMs = 0;
+      let mediaRecorder = null;
+      let recordedAudioChunks = [];
+      let recordedAudioBlob = null;
+      let lastGray = null;
+      let stableCount = 0;
+      let lastCommittedGray = null;
+
+      // Active slides state (works identically in browser & local server modes!)
+      let slides = [];
+      let overallSummary = '';
+      let serverJobId = null;
 
       const envText = document.getElementById('envText');
-      const modeOnline = document.getElementById('modeOnline');
-      const modeClassroom = document.getElementById('modeClassroom');
-      const dropzone = document.getElementById('dropzone');
-      const videoFileInput = document.getElementById('videoFileInput');
-      const uploadLabel = document.getElementById('uploadLabel');
-      const videoPathInput = document.getElementById('videoPathInput');
-      const titleInput = document.getElementById('titleInput');
-      const subtitleInput = document.getElementById('subtitleInput');
-      const probeBtn = document.getElementById('probeBtn');
       const roiWrap = document.getElementById('roiWrap');
       const roiCanvas = document.getElementById('roiCanvas');
       const roiInfo = document.getElementById('roiInfo');
       const previewRange = document.getElementById('previewRange');
       const resetRoiBtn = document.getElementById('resetRoiBtn');
-      const startBtn = document.getElementById('startBtn');
       const progressBox = document.getElementById('progressBox');
       const barFill = document.getElementById('barFill');
       const statusMsg = document.getElementById('statusMsg');
@@ -312,34 +422,65 @@
       const slidesGrid = document.getElementById('slidesGrid');
       const summaryWrap = document.getElementById('summaryWrap');
       const overallSummaryInput = document.getElementById('overallSummaryInput');
+      const titleInput = document.getElementById('titleInput');
+      const captureVideo = document.getElementById('captureVideo');
+      const sourceVideo = document.getElementById('sourceVideo');
+      const liveControls = document.getElementById('liveControls');
+      const liveStats = document.getElementById('liveStats');
 
-      async function checkHealth() {
-        try {
-          const r = await fetch('/api/health');
-          const d = await r.json();
-          const extras = [];
-          if (d.tesseractAvailable) extras.push('Tesseract OCR');
-          if (d.whisperAvailable) extras.push('本机 Whisper');
-          envText.textContent = d.ffmpegAvailable
-            ? `FFmpeg 已就绪${extras.length ? ' · ' + extras.join(' + ') : ' · 离线截 PPT 就绪'}`
-            : '未检测到 FFmpeg（请先安装 FFmpeg）';
-        } catch {
-          envText.textContent = '无法连接本地服务';
-        }
+      function setStatus(msg, pct, isErr) {
+        progressBox.classList.add('show');
+        if (typeof pct === 'number') barFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        statusMsg.className = isErr ? 'status-msg err' : 'status-msg';
+        statusMsg.textContent = msg;
       }
 
-      modeOnline.onclick = () => {
+      async function detectMode() {
+        const isLocalHost = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
+        if (isLocalHost) {
+          try {
+            const r = await fetch('/api/health', { cache: 'no-store' });
+            if (r.ok) {
+              const d = await r.json();
+              if (d && d.ok) {
+                isLocalServer = true;
+                document.getElementById('localPathRow').style.display = 'flex';
+                envText.textContent = d.ffmpegAvailable
+                  ? '本地增强模式 · FFmpeg + 浏览器实时捕获均已就绪'
+                  : '本地模式 · 纯浏览器引擎就绪';
+                return;
+              }
+            }
+          } catch {}
+        }
+        isLocalServer = false;
+        envText.textContent = '在线网页模式 · 纯浏览器本地运行（免安装 · 零上传）';
+      }
+
+      // Source tab switching
+      document.querySelectorAll('.src-tab').forEach((btn) => {
+        btn.onclick = () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.src-tab').forEach((b) => b.classList.toggle('active', b === btn));
+          document.getElementById('paneCapture').classList.toggle('active', activeTab === 'capture');
+          document.getElementById('paneUrl').classList.toggle('active', activeTab === 'url');
+          document.getElementById('paneFile').classList.toggle('active', activeTab === 'file');
+        };
+      });
+
+      // Course mode switching
+      document.getElementById('modeOnline').onclick = () => {
         mode = 'online';
-        modeOnline.classList.add('active');
-        modeClassroom.classList.remove('active');
+        document.getElementById('modeOnline').classList.add('active');
+        document.getElementById('modeClassroom').classList.remove('active');
       };
-      modeClassroom.onclick = () => {
+      document.getElementById('modeClassroom').onclick = () => {
         mode = 'classroom';
-        modeClassroom.classList.add('active');
-        modeOnline.classList.remove('active');
+        document.getElementById('modeClassroom').classList.add('active');
+        document.getElementById('modeOnline').classList.remove('active');
       };
 
-      // AI API presets
+      // AI Presets
       const PRESETS = {
         deepseek: { llmBaseUrl: 'https://api.deepseek.com/v1', llmModel: 'deepseek-chat' },
         qwen: { llmBaseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', llmModel: 'qwen-vl-max' },
@@ -359,59 +500,66 @@
         };
       });
 
-      async function uploadFile(file) {
-        uploadLabel.textContent = `正在上传 ${file.name} (${(file.size / 1048576).toFixed(1)} MB)...`;
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { 'x-file-name': encodeURIComponent(file.name) },
-          body: file,
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || '上传失败');
-        uploadId = data.uploadId;
-        videoPathInput.value = '';
-        uploadLabel.textContent = `已加载：${file.name}（${data.info.width}×${data.info.height}，时长 ${Math.round(data.info.duration)} 秒）`;
-        if (!titleInput.value) titleInput.value = file.name.replace(/\.[^.]+$/, '');
-        await loadPreview();
+      function getAiConfig() {
+        return {
+          llmBaseUrl: document.getElementById('llmBaseUrl').value.trim(),
+          llmApiKey: document.getElementById('llmApiKey').value.trim(),
+          llmModel: document.getElementById('llmModel').value.trim(),
+          sttBaseUrl: document.getElementById('sttBaseUrl').value.trim(),
+          sttApiKey: document.getElementById('sttApiKey').value.trim(),
+          sttModel: document.getElementById('sttModel').value.trim(),
+          enableStt: document.getElementById('enableStt').checked,
+          enableVisionOcr: document.getElementById('enableVisionOcr').checked,
+        };
       }
 
-      dropzone.onclick = () => videoFileInput.click();
-      videoFileInput.onchange = () => {
-        if (videoFileInput.files[0]) uploadFile(videoFileInput.files[0]).catch((e) => alert(e.message));
-      };
-      dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('dragover'); };
-      dropzone.ondragleave = () => dropzone.classList.remove('dragover');
-      dropzone.ondrop = (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]).catch((err) => alert(err.message));
-      };
+      function getThreshold() {
+        const sens = document.getElementById('sensitivitySelect').value;
+        if (sens === 'high') return mode === 'classroom' ? 0.09 : 0.025;
+        if (sens === 'low') return mode === 'classroom' ? 0.22 : 0.085;
+        return mode === 'classroom' ? 0.14 : 0.045;
+      }
 
-      subtitleInput.onchange = async () => {
-        const f = subtitleInput.files[0];
+      // Subtitle import
+      document.getElementById('subtitleInput').onchange = async (e) => {
+        const f = e.target.files[0];
         subtitleText = f ? await f.text() : '';
+        if (subtitleText && slides.length) {
+          Exporters.alignTranscriptToSlides(slides, Exporters.parseSubtitles(subtitleText));
+          renderSlides();
+          setStatus('已导入字幕并自动对齐到现有 PPT 页面！', 100);
+        }
       };
 
-      // Interactive ROI canvas drawing
-      function drawRoiCanvas() {
-        if (!previewImg) return;
+      // --- Interactive ROI Canvas ---
+      function drawRoiOverlay() {
+        if (!previewSource) return;
+        const sw = previewSource.videoWidth || previewSource.naturalWidth || previewSource.width;
+        const sh = previewSource.videoHeight || previewSource.naturalHeight || previewSource.height;
+        if (!sw || !sh) return;
+
+        const maxW = 780;
+        const scale = sw > maxW ? maxW / sw : 1;
+        const cw = Math.round(sw * scale);
+        const ch = Math.round(sh * scale);
+        if (roiCanvas.width !== cw || roiCanvas.height !== ch) {
+          roiCanvas.width = cw;
+          roiCanvas.height = ch;
+        }
+
         const ctx = roiCanvas.getContext('2d');
-        ctx.clearRect(0, 0, roiCanvas.width, roiCanvas.height);
-        ctx.drawImage(previewImg, 0, 0, roiCanvas.width, roiCanvas.height);
+        ctx.drawImage(previewSource, 0, 0, cw, ch);
         if (roi) {
-          const rx = roi.x * roiCanvas.width;
-          const ry = roi.y * roiCanvas.height;
-          const rw = roi.w * roiCanvas.width;
-          const rh = roi.h * roiCanvas.height;
+          const rx = roi.x * cw, ry = roi.y * ch, rw = roi.w * cw, rh = roi.h * ch;
           ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-          ctx.fillRect(0, 0, roiCanvas.width, roiCanvas.height);
-          ctx.drawImage(previewImg, rx, ry, rw, rh, rx, ry, rw, rh);
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(previewSource, roi.x * sw, roi.y * sh, roi.w * sw, roi.h * sh, rx, ry, rw, rh);
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 3;
           ctx.strokeRect(rx, ry, rw, rh);
-          roiInfo.textContent = `已框选区域：起点 (${Math.round(roi.x * 100)}%, ${Math.round(roi.y * 100)}%) · 宽 ${Math.round(roi.w * 100)}% × 高 ${Math.round(roi.h * 100)}%`;
+          roiInfo.textContent = `已框选区域：(${Math.round(roi.x * 100)}%, ${Math.round(roi.y * 100)}%) · 宽 ${Math.round(roi.w * 100)}% × 高 ${Math.round(roi.h * 100)}%`;
         } else {
-          roiInfo.textContent = '当前区域：全画面（100%）';
+          roiInfo.textContent = '当前区域：全画面（100%），可直接按住鼠标拖动框选 PPT 区域';
         }
       }
 
@@ -433,196 +581,544 @@
           w: Math.max(0.05, Math.abs(curr.x - dragStart.x)),
           h: Math.max(0.05, Math.abs(curr.y - dragStart.y)),
         };
-        drawRoiCanvas();
+        if (!captureStream) drawRoiOverlay();
       };
       window.addEventListener('mouseup', () => { dragStart = null; });
-      resetRoiBtn.onclick = () => { roi = null; drawRoiCanvas(); };
+      resetRoiBtn.onclick = () => { roi = null; drawRoiOverlay(); };
 
-      async function loadPreview(atSec) {
-        const body = { uploadId, videoPath: videoPathInput.value.trim() };
-        if (typeof atSec === 'number') body.atSec = atSec;
-        const res = await fetch('/api/probe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || '预览加载失败');
-        videoDuration = data.info.duration || 1;
-        if (!titleInput.value && data.title) titleInput.value = data.title;
-
-        const img = new Image();
-        img.onload = () => {
-          previewImg = img;
-          const maxW = 760;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          roiCanvas.width = Math.round(img.width * scale);
-          roiCanvas.height = Math.round(img.height * scale);
-          roiWrap.classList.add('show');
-          drawRoiCanvas();
-        };
-        img.src = data.previewDataUrl;
-      }
-
-      probeBtn.onclick = () => loadPreview().catch((e) => alert(e.message));
-      previewRange.onchange = () => {
-        if (videoDuration > 0) loadPreview((Number(previewRange.value) / 100) * videoDuration).catch(() => {});
-      };
-
-      function renderSlides(job) {
-        currentJob = job;
+      // --- Slide Gallery Renderer ---
+      function renderSlides() {
         resultCard.style.display = 'block';
-        resultHeading.textContent = `2. 共提取 ${job.slides.length} 页精选 PPT（可勾选删减与编辑讲义）`;
+        const activeCount = slides.filter((s) => s.selected !== false).length;
+        resultHeading.textContent = `2. 已提取 ${slides.length} 页 PPT（当前勾选 ${activeCount} 页）`;
 
-        if (job.overallSummary) {
+        if (overallSummary) {
           summaryWrap.style.display = 'block';
-          overallSummaryInput.value = job.overallSummary;
-        } else {
-          summaryWrap.style.display = 'none';
+          overallSummaryInput.value = overallSummary;
         }
 
         slidesGrid.innerHTML = '';
-        job.slides.forEach((s) => {
+        slides.forEach((s) => {
           const card = document.createElement('div');
           card.className = 'slide-card' + (s.selected === false ? ' excluded' : '');
+          const imgSrc = s.jpgDataUrl || s.pngDataUrl || s.imageUrl;
           card.innerHTML = `
-            <img src="${s.imageUrl}" alt="Slide ${s.id}" loading="lazy" />
+            <img src="${imgSrc}" alt="Slide ${s.id}" loading="lazy" />
             <div class="slide-body">
               <div class="slide-top">
                 <label><input type="checkbox" class="sel-chk" ${s.selected !== false ? 'checked' : ''} /> 第 ${s.id} 页</label>
                 <span class="ts-tag">${s.timeRange || s.timestamp}</span>
               </div>
               <input class="title-inp" type="text" placeholder="本页主题标题（可选）" />
-              <textarea class="summary-inp" placeholder="讲义要点 / 老师口述备注（会同步写入 PPT 演讲者备注与讲义文档）"></textarea>
+              <textarea class="summary-inp" placeholder="讲义要点 / 老师口述备注（导出 PPTX 时自动写入演讲者备注）"></textarea>
             </div>`;
           const chk = card.querySelector('.sel-chk');
           const tInp = card.querySelector('.title-inp');
           const sInp = card.querySelector('.summary-inp');
-
           tInp.value = s.aiTitle || '';
           sInp.value = s.aiSummary || s.transcript || s.ocrText || '';
 
           chk.onchange = () => {
             s.selected = chk.checked;
             card.classList.toggle('excluded', !s.selected);
+            const cnt = slides.filter((x) => x.selected !== false).length;
+            resultHeading.textContent = `2. 已提取 ${slides.length} 页 PPT（当前勾选 ${cnt} 页）`;
           };
           tInp.oninput = () => { s.aiTitle = tInp.value; };
           sInp.oninput = () => {
             if (s.aiSummary) s.aiSummary = sInp.value;
             else s.transcript = sInp.value;
           };
-
           slidesGrid.appendChild(card);
         });
       }
 
-      startBtn.onclick = async () => {
-        const sens = document.getElementById('sensitivitySelect').value;
-        let threshold;
-        if (sens === 'high') threshold = mode === 'classroom' ? 0.09 : 0.025;
-        if (sens === 'low') threshold = mode === 'classroom' ? 0.22 : 0.085;
+      function pushOrMergeSlide(cap, sec, forceAdd) {
+        const mergeAnim = document.getElementById('mergeAnimSelect').value === 'true';
+        const classroomMode = mode === 'classroom';
+        const threshold = getThreshold();
 
-        const payload = {
-          uploadId,
-          videoPath: videoPathInput.value.trim(),
-          title: titleInput.value.trim(),
-          mode,
-          roi,
-          threshold,
-          mergeAnimations: document.getElementById('mergeAnimSelect').value === 'true',
-          subtitleText,
-          aiConfig: {
-            llmBaseUrl: document.getElementById('llmBaseUrl').value.trim(),
-            llmApiKey: document.getElementById('llmApiKey').value.trim(),
-            llmModel: document.getElementById('llmModel').value.trim(),
-            sttBaseUrl: document.getElementById('sttBaseUrl').value.trim(),
-            sttApiKey: document.getElementById('sttApiKey').value.trim(),
-            sttModel: document.getElementById('sttModel').value.trim(),
-            enableStt: document.getElementById('enableStt').checked,
-            enableVisionOcr: document.getElementById('enableVisionOcr').checked,
-            enableLocalOcr: document.getElementById('enableLocalOcr').checked,
-          },
-        };
+        if (!forceAdd && lastCommittedGray && slides.length > 0) {
+          const diff = Engine.frameDiffScore(lastCommittedGray, cap.gray, classroomMode);
+          if (diff < threshold) {
+            slides[slides.length - 1].endSec = sec;
+            slides[slides.length - 1].timeRange = `${Exporters.formatTimestamp(slides[slides.length - 1].startSec)} - ${Exporters.formatTimestamp(sec)}`;
+            return false;
+          }
+          if (mergeAnim && !classroomMode && Engine.isIncrementalBuild(lastCommittedGray, cap.gray)) {
+            const last = slides[slides.length - 1];
+            last.pngDataUrl = cap.toPngDataUrl();
+            last.jpgDataUrl = cap.toJpgDataUrl();
+            last.width = cap.width;
+            last.height = cap.height;
+            last.endSec = sec;
+            last.timeRange = `${Exporters.formatTimestamp(last.startSec)} - ${Exporters.formatTimestamp(sec)}`;
+            lastCommittedGray = cap.gray;
+            renderSlides();
+            return true;
+          }
+        }
 
-        startBtn.disabled = true;
-        progressBox.classList.add('show');
-        barFill.style.width = '5%';
-        statusMsg.className = 'status-msg';
-        statusMsg.textContent = '正在提交分析任务...';
+        if (slides.length > 0) {
+          const prev = slides[slides.length - 1];
+          prev.endSec = sec;
+          prev.timeRange = `${Exporters.formatTimestamp(prev.startSec)} - ${Exporters.formatTimestamp(sec)}`;
+        }
 
+        const id = slides.length + 1;
+        const ts = Exporters.formatTimestamp(sec);
+        slides.push({
+          id,
+          fileName: `slide_${String(id).padStart(3, '0')}_${ts.replace(/:/g, '-')}.png`,
+          pngDataUrl: cap.toPngDataUrl(),
+          jpgDataUrl: cap.toJpgDataUrl(),
+          width: cap.width,
+          height: cap.height,
+          startSec: sec,
+          endSec: sec + 1,
+          timestamp: ts,
+          timeRange: ts,
+          ocrText: '',
+          transcript: '',
+          aiTitle: '',
+          aiSummary: '',
+          selected: true,
+        });
+        lastCommittedGray = cap.gray;
+        renderSlides();
+        return true;
+      }
+
+      // ================================================================
+      // MODE 1: Live Tab / Screen Capture (getDisplayMedia)
+      // ================================================================
+      document.getElementById('startCaptureBtn').onclick = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          setStatus('当前浏览器不支持标签页捕获，请使用桌面版 Chrome / Edge 打开。', 0, true);
+          return;
+        }
         try {
-          const res = await fetch('/api/jobs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+          const wantAudio = document.getElementById('captureAudioChk').checked;
+          captureStream = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: { ideal: 5, max: 15 } },
+            audio: wantAudio,
           });
-          const startData = await res.json();
-          if (!res.ok) throw new Error(startData.error || '启动失败');
 
-          const jobId = startData.jobId;
-          const timer = setInterval(async () => {
+          serverJobId = null;
+          slides = [];
+          overallSummary = '';
+          lastGray = null;
+          lastCommittedGray = null;
+          stableCount = 0;
+          capturePaused = false;
+          captureStartMs = Date.now();
+          recordedAudioChunks = [];
+          recordedAudioBlob = null;
+
+          captureVideo.srcObject = captureStream;
+          await captureVideo.play();
+          previewSource = captureVideo;
+          roiWrap.classList.add('show');
+          previewRange.style.display = 'none';
+          liveControls.classList.add('show');
+          liveStats.textContent = '实时监测中 · 已捕获 0 页 PPT';
+
+          // Record shared tab audio if available
+          const audioTracks = captureStream.getAudioTracks();
+          if (wantAudio && audioTracks.length > 0 && typeof MediaRecorder !== 'undefined') {
             try {
-              const jr = await fetch(`/api/jobs/${jobId}`);
-              const job = await jr.json();
-              barFill.style.width = `${job.progress || 0}%`;
-              statusMsg.textContent = job.message || '';
-
-              if (job.status === 'completed') {
-                clearInterval(timer);
-                startBtn.disabled = false;
-                if (job.warnings && job.warnings.length) {
-                  statusMsg.textContent += `（提示：${job.warnings.join('；')}）`;
-                }
-                renderSlides(job);
-              } else if (job.status === 'failed') {
-                clearInterval(timer);
-                startBtn.disabled = false;
-                statusMsg.className = 'status-msg err';
-                statusMsg.textContent = `提取失败：${job.error}`;
-              }
+              const audioOnly = new MediaStream(audioTracks);
+              mediaRecorder = new MediaRecorder(audioOnly);
+              mediaRecorder.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+              };
+              mediaRecorder.start(2000);
             } catch {}
-          }, 600);
+          }
+
+          // Live preview render loop
+          const renderLoop = () => {
+            if (!captureStream) return;
+            drawRoiOverlay();
+            liveRaf = requestAnimationFrame(renderLoop);
+          };
+          renderLoop();
+
+          // Stop handler if user clicks Chrome's native "Stop sharing" button
+          captureStream.getVideoTracks()[0].onended = () => stopLiveCapture();
+
+          // Poll captured video every 700ms for stable slide transitions
+          const classroomMode = mode === 'classroom';
+          const stableLimit = classroomMode ? 0.045 : 0.015;
+          const neededStable = classroomMode ? 2 : 1;
+
+          captureTimer = setInterval(() => {
+            if (capturePaused || !captureStream || captureVideo.readyState < 2) return;
+            const cap = Engine.captureVideoRegion(captureVideo, roi, 1920);
+            const elapsedSec = (Date.now() - captureStartMs) / 1000;
+
+            if (!lastGray) {
+              lastGray = cap.gray;
+              pushOrMergeSlide(cap, elapsedSec, true);
+            } else {
+              const motion = Engine.frameDiffScore(lastGray, cap.gray, classroomMode);
+              if (motion <= stableLimit) {
+                stableCount++;
+                if (stableCount === neededStable) {
+                  pushOrMergeSlide(cap, elapsedSec, false);
+                }
+              } else {
+                stableCount = 0;
+              }
+              lastGray = cap.gray;
+            }
+            liveStats.textContent = `实时监测中 (${Exporters.formatTimestamp(elapsedSec)}) · 已捕获 ${slides.length} 页 PPT`;
+          }, 700);
         } catch (err) {
-          startBtn.disabled = false;
-          statusMsg.className = 'status-msg err';
-          statusMsg.textContent = err.message;
+          if (err && err.name !== 'NotAllowedError') {
+            setStatus(`无法启动捕获：${err.message}`, 0, true);
+          }
         }
       };
 
-      document.querySelectorAll('[data-export]').forEach((btn) => {
-        btn.onclick = async () => {
-          if (!currentJob) return;
-          const fmt = btn.dataset.export;
-          const orig = btn.textContent;
-          btn.disabled = true;
-          btn.textContent = '生成中...';
+      document.getElementById('snapNowBtn').onclick = () => {
+        if (!captureStream || captureVideo.readyState < 2) return;
+        const cap = Engine.captureVideoRegion(captureVideo, roi, 1920);
+        const elapsedSec = (Date.now() - captureStartMs) / 1000;
+        pushOrMergeSlide(cap, elapsedSec, true);
+        liveStats.textContent = `已手动补截！共 ${slides.length} 页 PPT`;
+      };
+
+      document.getElementById('pauseCaptureBtn').onclick = (e) => {
+        capturePaused = !capturePaused;
+        e.target.textContent = capturePaused ? '▶ 继续监测' : '⏸ 暂停监测';
+      };
+
+      async function stopLiveCapture() {
+        if (!captureStream) return;
+        clearInterval(captureTimer);
+        captureTimer = null;
+        if (liveRaf) cancelAnimationFrame(liveRaf);
+        liveRaf = null;
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          await new Promise((resolve) => {
+            mediaRecorder.onstop = resolve;
+            mediaRecorder.stop();
+          });
+          if (recordedAudioChunks.length) {
+            recordedAudioBlob = new Blob(recordedAudioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          }
+        }
+        mediaRecorder = null;
+
+        captureStream.getTracks().forEach((t) => t.stop());
+        captureStream = null;
+        liveControls.classList.remove('show');
+
+        if (slides.length > 0) {
+          const totalSec = (Date.now() - captureStartMs) / 1000;
+          slides[slides.length - 1].endSec = totalSec;
+          slides[slides.length - 1].timeRange = `${Exporters.formatTimestamp(slides[slides.length - 1].startSec)} - ${Exporters.formatTimestamp(totalSec)}`;
+        }
+
+        if (subtitleText && slides.length) {
+          Exporters.alignTranscriptToSlides(slides, Exporters.parseSubtitles(subtitleText));
+        }
+
+        const aiCfg = getAiConfig();
+        if (recordedAudioBlob && aiCfg.enableStt && (aiCfg.sttBaseUrl || aiCfg.llmBaseUrl) && (aiCfg.sttApiKey || aiCfg.llmApiKey)) {
           try {
-            const res = await fetch(`/api/jobs/${currentJob.id}/export`, {
+            setStatus('正在将录制的课程音频转写为文字并对齐到每页 PPT...', 75);
+            const segs = await Engine.transcribeAudioBlob(recordedAudioBlob, aiCfg, (m) => setStatus(m, 80));
+            Exporters.alignTranscriptToSlides(slides, segs);
+          } catch (err) {
+            setStatus(`音频转写跳过：${err.message}`, 85, true);
+          }
+        }
+
+        renderSlides();
+        setStatus(`捕获结束！共整理出 ${slides.length} 页 PPT，现在可以审核删减或一键导出。`, 100);
+      }
+
+      document.getElementById('stopCaptureBtn').onclick = () => stopLiveCapture();
+
+      // ================================================================
+      // MODE 2 & 3: Direct Public Video URL & Local Video File (Browser Scrub)
+      // ================================================================
+      async function loadSourceVideo(url, defaultTitle) {
+        if (loadedVideoUrl && loadedVideoUrl.startsWith('blob:')) URL.revokeObjectURL(loadedVideoUrl);
+        loadedVideoUrl = url;
+        sourceVideo.src = url;
+        await new Promise((resolve, reject) => {
+          sourceVideo.onloadedmetadata = resolve;
+          sourceVideo.onerror = () => reject(new Error('无法加载该视频（若是需登录/跨域受限的网课链接，请使用第一个标签「捕获课程标签页」）'));
+        });
+        if (!titleInput.value && defaultTitle) titleInput.value = defaultTitle;
+        sourceVideo.currentTime = Math.min(sourceVideo.duration * 0.15, Math.max(0, sourceVideo.duration - 0.1));
+        await new Promise((r) => { sourceVideo.onseeked = r; });
+        previewSource = sourceVideo;
+        roiWrap.classList.add('show');
+        previewRange.style.display = 'inline-block';
+        drawRoiOverlay();
+      }
+
+      previewRange.onchange = async () => {
+        if (!sourceVideo.duration) return;
+        sourceVideo.currentTime = (Number(previewRange.value) / 100) * Math.max(0, sourceVideo.duration - 0.1);
+        await new Promise((r) => { sourceVideo.onseeked = r; });
+        drawRoiOverlay();
+      };
+
+      async function extractFromBrowserVideo() {
+        if (!sourceVideo.duration) throw new Error('请先加载有效视频');
+        serverJobId = null;
+        slides = [];
+        overallSummary = '';
+        lastCommittedGray = null;
+
+        const duration = sourceVideo.duration;
+        const classroomMode = mode === 'classroom';
+        const sampleFps = duration > 1800 ? 0.4 : duration > 600 ? 0.6 : 1.0;
+        const totalSteps = Math.max(2, Math.floor(duration * sampleFps));
+        const stableLimit = classroomMode ? 0.045 : 0.015;
+        const minStable = classroomMode ? 2 : 1;
+
+        let prevGray = null;
+        let runStable = 0;
+
+        setStatus(`正在分析视频（共约 ${totalSteps} 个采样点）...`, 5);
+        for (let i = 0; i < totalSteps; i++) {
+          const t = Math.min(duration - 0.05, (i + 0.5) / sampleFps);
+          sourceVideo.currentTime = Math.max(0, t);
+          await new Promise((resolve) => {
+            sourceVideo.onseeked = () => requestAnimationFrame(resolve);
+          });
+
+          const cap = Engine.captureVideoRegion(sourceVideo, roi, 1920);
+          if (!prevGray) {
+            prevGray = cap.gray;
+            pushOrMergeSlide(cap, t, true);
+          } else {
+            const motion = Engine.frameDiffScore(prevGray, cap.gray, classroomMode);
+            if (motion <= stableLimit) {
+              runStable++;
+              if (runStable === minStable) pushOrMergeSlide(cap, t, false);
+            } else {
+              runStable = 0;
+            }
+            prevGray = cap.gray;
+          }
+
+          const pct = 5 + Math.round(((i + 1) / totalSteps) * 85);
+          if (i % 3 === 0 || i === totalSteps - 1) {
+            setStatus(`正在提取 PPT (${i + 1}/${totalSteps}) · 已识别 ${slides.length} 页...`, pct);
+          }
+        }
+
+        if (slides.length > 0) {
+          slides[0].startSec = 0;
+          slides[slides.length - 1].endSec = duration;
+          slides.forEach((s) => {
+            s.timeRange = `${Exporters.formatTimestamp(s.startSec)} - ${Exporters.formatTimestamp(s.endSec)}`;
+          });
+        }
+
+        if (subtitleText && slides.length) {
+          Exporters.alignTranscriptToSlides(slides, Exporters.parseSubtitles(subtitleText));
+        }
+
+        renderSlides();
+        setStatus(`提取完成！共获得 ${slides.length} 页精选 PPT。`, 100);
+      }
+
+      document.getElementById('loadUrlBtn').onclick = async () => {
+        const u = document.getElementById('directUrlInput').value.trim();
+        if (!u) return alert('请先输入视频直链');
+        try {
+          setStatus('正在加载直链视频预览...', 20);
+          await loadSourceVideo(u, u.split('/').pop().split('?')[0].replace(/\.[^.]+$/, ''));
+          setStatus('预览加载成功！可拖动蓝框裁剪区域后点击开始提取。', 100);
+        } catch (err) {
+          setStatus(err.message, 0, true);
+        }
+      };
+
+      document.getElementById('extractUrlBtn').onclick = async () => {
+        const u = document.getElementById('directUrlInput').value.trim();
+        if (!u) return alert('请先输入视频直链');
+        try {
+          if (sourceVideo.src !== u) {
+            await loadSourceVideo(u, u.split('/').pop().split('?')[0].replace(/\.[^.]+$/, ''));
+          }
+          await extractFromBrowserVideo();
+        } catch (err) {
+          setStatus(err.message, 0, true);
+        }
+      };
+
+      const dropzone = document.getElementById('dropzone');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const uploadLabel = document.getElementById('uploadLabel');
+
+      async function handleLocalFilePick(file) {
+        selectedFile = file;
+        uploadLabel.textContent = `已选择：${file.name} (${(file.size / 1048576).toFixed(1)} MB)`;
+        try {
+          await loadSourceVideo(URL.createObjectURL(file), file.name.replace(/\.[^.]+$/, ''));
+          setStatus('本地视频预览已就绪！可直接拖动蓝框裁剪或点击开始提取。', 100);
+        } catch (err) {
+          setStatus(err.message, 0, true);
+        }
+      }
+
+      dropzone.onclick = () => videoFileInput.click();
+      videoFileInput.onchange = () => { if (videoFileInput.files[0]) handleLocalFilePick(videoFileInput.files[0]); };
+      dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('dragover'); };
+      dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+      dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleLocalFilePick(e.dataTransfer.files[0]);
+      };
+
+      // Local server path extraction fallback (when running on 127.0.0.1:8787)
+      document.getElementById('probeLocalPathBtn').onclick = async () => {
+        const vp = document.getElementById('videoPathInput').value.trim();
+        if (!vp) return;
+        const r = await fetch('/api/probe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ videoPath: vp }) });
+        const d = await r.json();
+        if (!r.ok) return setStatus(d.error || '加载失败', 0, true);
+        if (!titleInput.value && d.title) titleInput.value = d.title;
+        const img = new Image();
+        img.onload = () => { previewSource = img; roiWrap.classList.add('show'); drawRoiOverlay(); };
+        img.src = d.previewDataUrl;
+      };
+
+      document.getElementById('extractFileBtn').onclick = async () => {
+        const localPath = document.getElementById('videoPathInput').value.trim();
+        if (isLocalServer && localPath) {
+          try {
+            setStatus('正在通过本地 FFmpeg 引擎高速提取...', 10);
+            const r = await fetch('/api/jobs', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                format: fmt,
-                title: titleInput.value.trim() || currentJob.title,
-                overallSummary: overallSummaryInput.value,
-                slides: currentJob.slides,
+                videoPath: localPath,
+                title: titleInput.value.trim(),
+                mode,
+                roi,
+                mergeAnimations: document.getElementById('mergeAnimSelect').value === 'true',
+                subtitleText,
+                aiConfig: getAiConfig(),
               }),
             });
-            if (!res.ok) {
-              const j = await res.json().catch(() => ({}));
-              throw new Error(j.error || `HTTP ${res.status}`);
-            }
-            const blob = await res.blob();
-            const extMap = { pptx: '.pptx', pdf: '.pdf', md: '_handout.md', html: '_handout.html', zip: '_study_pack.zip' };
-            const a = document.createElement('a');
-            const u = URL.createObjectURL(blob);
-            a.href = u;
-            a.download = `${currentJob.title || 'lecture'}${extMap[fmt] || ''}`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(u), 5000);
+            const { jobId, error } = await r.json();
+            if (!r.ok) throw new Error(error || '启动失败');
+            serverJobId = jobId;
+            const t = setInterval(async () => {
+              const jr = await fetch(`/api/jobs/${jobId}`);
+              const j = await jr.json();
+              setStatus(j.message, j.progress, j.status === 'failed');
+              if (j.status === 'completed' || j.status === 'failed') {
+                clearInterval(t);
+                if (j.status === 'completed') {
+                  slides = j.slides;
+                  overallSummary = j.overallSummary || '';
+                  renderSlides();
+                }
+              }
+            }, 600);
           } catch (err) {
-            alert(`导出失败：${err.message}`);
+            setStatus(err.message, 0, true);
+          }
+          return;
+        }
+
+        if (!selectedFile) return alert('请先拖入或选择一个本地视频文件');
+        try {
+          await extractFromBrowserVideo();
+        } catch (err) {
+          setStatus(err.message, 0, true);
+        }
+      };
+
+      // --- Manual AI Enrichment Button ---
+      document.getElementById('runAiNowBtn').onclick = async (e) => {
+        if (!slides.length) return;
+        const cfg = getAiConfig();
+        if (!cfg.llmBaseUrl || !cfg.llmModel) {
+          alert('请先展开上方「AI 语音转讲义与 OCR 设置」，填入大模型 Base URL、API Key 与模型名。');
+          return;
+        }
+        const btn = e.target;
+        btn.disabled = true;
+        try {
+          const res = await Engine.enrichSlidesInBrowser(slides, cfg, (m) => setStatus(m, 88));
+          overallSummary = res.overallSummary || overallSummary;
+          renderSlides();
+          setStatus('AI 讲义整理与板书识别完成！', 100);
+        } catch (err) {
+          setStatus(`AI 整理失败：${err.message}`, 0, true);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // --- Unified Export (Browser-native OR Local Server) ---
+      function triggerBlob(blob, filename) {
+        const a = document.createElement('a');
+        const u = URL.createObjectURL(blob);
+        a.href = u;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 5000);
+      }
+
+      document.querySelectorAll('[data-export]').forEach((btn) => {
+        btn.onclick = async () => {
+          if (!slides.length) return;
+          const fmt = btn.dataset.export;
+          const title = titleInput.value.trim() || 'lecture';
+          const safeBase = title.replace(/[<>:"/\\|?*]/g, '_').slice(0, 60) || 'lecture';
+          const orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '生成中...';
+
+          try {
+            if (serverJobId && isLocalServer) {
+              const r = await fetch(`/api/jobs/${serverJobId}/export`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ format: fmt, title, overallSummary: overallSummaryInput.value, slides }),
+              });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const extMap = { pptx: '.pptx', pdf: '.pdf', html: '_handout.html', md: '_handout.md', zip: '_study_pack.zip' };
+              triggerBlob(await r.blob(), `${safeBase}${extMap[fmt]}`);
+            } else {
+              const jobObj = { title, slides, overallSummary: overallSummaryInput.value || overallSummary };
+              if (fmt === 'pptx') {
+                const bytes = Exporters.buildPptxBytes(slides, title);
+                triggerBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }), `${safeBase}.pptx`);
+              } else if (fmt === 'pdf') {
+                const bytes = Exporters.buildPdfBytes(slides);
+                triggerBlob(new Blob([bytes], { type: 'application/pdf' }), `${safeBase}.pdf`);
+              } else if (fmt === 'html') {
+                const html = Exporters.buildHtmlHandout(jobObj);
+                triggerBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `${safeBase}_handout.html`);
+              } else if (fmt === 'md') {
+                const md = Exporters.buildMarkdownHandout(jobObj);
+                triggerBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${safeBase}_handout.md`);
+              } else if (fmt === 'zip') {
+                const bytes = Exporters.buildStudyPackZipBytes(jobObj);
+                triggerBlob(new Blob([bytes], { type: 'application/zip' }), `${safeBase}_study_pack.zip`);
+              }
+            }
+            setStatus(`导出 ${fmt.toUpperCase()} 成功！`, 100);
+          } catch (err) {
+            setStatus(`导出失败：${err.message}`, 0, true);
           } finally {
             btn.disabled = false;
             btn.textContent = orig;
@@ -630,7 +1126,7 @@
         };
       });
 
-      checkHealth();
+      detectMode();
     })();
   </script>
 </body>
